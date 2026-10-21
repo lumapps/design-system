@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 -   `@lumx/react`, `@lumx/vue`:
     -   `SelectButton`, `SelectTextField`: show the selection state on the options with icons.
+    -   `TreeListItem`: show the selection icon on selectable tree items, and support `Combobox.OptionMoreInfo` and `Combobox.SelectionIcon` in tree items.
 
 ### Changed
 
