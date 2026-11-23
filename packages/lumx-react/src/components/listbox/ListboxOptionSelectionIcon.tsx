@@ -9,7 +9,7 @@ import { useCompositeItemContext } from '../composite/CompositeItemContext';
  * Combobox.SelectionIcon component (`Listbox.SelectionIcon`, re-exported by the combobox).
  *
  * Displays the selection state icon of an option (the same icon as in `SelectTextField` and `SelectButton`):
- * - `single` list: a check circle icon when selected, a blank radio icon otherwise.
+ * - `single` list: a check icon when selected, else an empty icon that keeps the option contents aligned.
  * - `multiple` list (`aria-multiselectable` on `Combobox.List`): a checkbox icon, marked or blank.
  *
  * The option selected state (`isSelected`) and the list selection type are read from the parent context.
