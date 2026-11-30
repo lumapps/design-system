@@ -59,7 +59,8 @@
         "svg2ttf/@xmldom/xmldom": "^0.8.15",
         "svgtofont/svgo": "^3.3.5",
         "@ardatan/relay-compiler/immutable": "^3.8.4",
-        "gatsby/path-to-regexp": "0.1.13"
+        "gatsby/path-to-regexp": "0.1.13",
+        "decode-uri-component": "^0.5.1"
     },
     "scripts": {
         "build:libs": "nx run-many --target=build --projects=@lumx/icons,@lumx/core,@lumx/react,@lumx/vue",
