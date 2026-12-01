@@ -58,8 +58,8 @@ A dialog needs an accessible name so assistive technologies can announce what it
 
 -   Render a `DialogHeading` anywhere inside the dialog (typically in the `header`, e.g. as the `Toolbar`'s `label`) to name it.
     The dialog's `role="dialog"` element automatically gets `aria-labelledby` pointing at the rendered heading — no manual wiring
-    required. `DialogHeading` is a thin wrapper over [Heading](/product/components/heading), so it also renders a real,
-    correctly-leveled heading element (e.g. `<h2>`) rather than plain styled text.
+    required. `DialogHeading` is a thin wrapper over [Heading](/product/components/heading): it renders a correctly-leveled
+    heading element (by default `<h2>` with the `title` typography) rather than plain styled text.
 -   If the consumer passes an explicit `aria-label` or `aria-labelledby` — via `dialogProps` on `Dialog` or `AlertDialog`, or
     directly as a prop on `Lightbox`/`PopoverDialog` — it always wins over the auto-linked `DialogHeading` — explicit wiring
     is never overridden.
