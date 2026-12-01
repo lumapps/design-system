@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   `@lumx/react`, `@lumx/vue`:
+    -   `RadioGroup`: add the `value` and `name` props, and the `onChange` prop (the `change` event in Vue). They let an app bind one value and one name on the group, instead of on every `RadioButton`. The current usage (`checked`/`isChecked` and `name` on each `RadioButton`) does not change.
+-   `@lumx/vue`:
+    -   `RadioGroup`: add the `update:value` event. It supports `v-model:value`.
+
 ## [4.30.0][] - 2026-11-30
 
 ### Added
