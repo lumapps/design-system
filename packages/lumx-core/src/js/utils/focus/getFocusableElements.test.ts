@@ -153,6 +153,32 @@ describe(getFocusableElements.name, () => {
         });
     });
 
+    describe('unfocusable subtree', () => {
+        it('should skip elements in a hidden parent', () => {
+            const element = htmlToElement(
+                '<div><button id="visible"></button><div hidden><button id="in-hidden"></button></div></div>',
+            );
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['visible']);
+        });
+
+        it('should skip elements in an inert parent', () => {
+            const element = htmlToElement(
+                '<div><button id="visible"></button><div inert><button id="in-inert"></button></div></div>',
+            );
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['visible']);
+        });
+
+        it('should skip the shadow root content of a hidden host', () => {
+            const element = htmlToElement('<div><button id="visible"></button><div hidden></div></div>');
+            const shadow = element.children[1].attachShadow({ mode: 'open' });
+            shadow.innerHTML = '<input id="in-shadow" />';
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['visible']);
+        });
+    });
+
     describe('open shadow root', () => {
         it('should get elements in the shadow root, in composed tree order', () => {
             const element = htmlToElement(

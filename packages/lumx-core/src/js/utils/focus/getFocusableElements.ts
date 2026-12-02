@@ -1,4 +1,4 @@
-import { DISABLED_SELECTOR, TABBABLE_ELEMENTS_SELECTOR } from './constants';
+import { DISABLED_SELECTOR, TABBABLE_ELEMENTS_SELECTOR, UNFOCUSABLE_SUBTREE_SELECTOR } from './constants';
 
 const isFocusable = (element: Element): element is HTMLElement =>
     element.matches(TABBABLE_ELEMENTS_SELECTOR) && !element.matches(DISABLED_SELECTOR);
@@ -26,6 +26,7 @@ function* composedChildren(node: Element | ShadowRoot, reverse: boolean): Genera
 /** Yield the focusable elements in the composed tree order (open shadow roots included), or in the reverse order. */
 function* focusableElements(node: Element | ShadowRoot, reverse = false): Generator<HTMLElement> {
     for (const child of composedChildren(node, reverse)) {
+        if (child.matches(UNFOCUSABLE_SUBTREE_SELECTOR)) continue;
         // A host comes before its content in the composed tree order.
         if (!reverse && isFocusable(child)) yield child;
         yield* focusableElements(child, reverse);
