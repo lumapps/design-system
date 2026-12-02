@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { getFocusableElements } from '@lumx/core/js/utils/focus/getFocusableElements';
+import { DISABLED_SELECTOR, TABBABLE_ELEMENTS_SELECTOR } from '@lumx/core/js/utils/focus/constants';
 
 export interface UseSlideFocusManagementProps {
     isSlideDisplayed?: boolean;
@@ -43,7 +43,9 @@ export const useSlideFocusManagement = ({ isSlideDisplayed, slideRef }: UseSlide
          */
         const blockSlide = () => {
             element.setAttribute('aria-hidden', 'true');
-            getFocusableElements(element).forEach((focusableElement) => {
+            // Light DOM only: `enableSlide` cannot find the blocked elements inside shadow roots.
+            element.querySelectorAll<HTMLElement>(TABBABLE_ELEMENTS_SELECTOR).forEach((focusableElement) => {
+                if (focusableElement.matches(DISABLED_SELECTOR)) return;
                 focusableElement.setAttribute('tabindex', '-1');
                 focusableElement.classList.add(BLOCKED_FOCUS_CLASSNAME);
             });
@@ -62,12 +64,8 @@ export const useSlideFocusManagement = ({ isSlideDisplayed, slideRef }: UseSlide
 
         // Callback function to execute when mutations are observed
         const callback: MutationCallback = (mutationsList) => {
-            if (element) {
-                for (const mutation of mutationsList) {
-                    if (mutation.type === 'childList') {
-                        handleDisplay();
-                    }
-                }
+            if (element && mutationsList.some((mutation) => mutation.type === 'childList')) {
+                handleDisplay();
             }
         };
 

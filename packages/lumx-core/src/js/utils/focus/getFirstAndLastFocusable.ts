@@ -1,4 +1,4 @@
-import { getFocusableElements } from './getFocusableElements';
+import { findFocusable } from './getFocusableElements';
 
 /**
  * Get first and last elements focusable in an element.
@@ -7,12 +7,10 @@ import { getFocusableElements } from './getFocusableElements';
  * @return first and last focusable elements
  */
 export function getFirstAndLastFocusable(parentElement: HTMLElement | ShadowRoot) {
-    const focusableElements = getFocusableElements(parentElement);
-
     // First non disabled element.
-    const first = focusableElements[0];
+    const first = findFocusable(parentElement);
     // Last non disabled element.
-    const last = focusableElements[focusableElements.length - 1];
+    const last = first && findFocusable(parentElement, true);
 
     if (last && first) {
         return { first, last };

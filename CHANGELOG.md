@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+-   `@lumx/react`, `@lumx/vue`: focus trap of `Dialog`, `AlertDialog`, `Lightbox`, `PopoverDialog` and `Popover` (`focusTrap`): include the focusable elements inside open shadow roots (web components).
+
 ## [4.30.0][] - 2026-11-30
 
 ### Added

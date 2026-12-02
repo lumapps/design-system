@@ -152,4 +152,84 @@ describe(getFocusableElements.name, () => {
             `);
         });
     });
+
+    describe('unfocusable subtree', () => {
+        it('should skip elements in a hidden parent', () => {
+            const element = htmlToElement(
+                '<div><button id="visible"></button><div hidden><button id="in-hidden"></button></div></div>',
+            );
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['visible']);
+        });
+
+        it('should skip elements in an inert parent', () => {
+            const element = htmlToElement(
+                '<div><button id="visible"></button><div inert><button id="in-inert"></button></div></div>',
+            );
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['visible']);
+        });
+
+        it('should skip the shadow root content of a hidden host', () => {
+            const element = htmlToElement('<div><button id="visible"></button><div hidden></div></div>');
+            const shadow = element.children[1].attachShadow({ mode: 'open' });
+            shadow.innerHTML = '<input id="in-shadow" />';
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['visible']);
+        });
+    });
+
+    describe('open shadow root', () => {
+        it('should get elements in the shadow root, in composed tree order', () => {
+            const element = htmlToElement(
+                '<div><button id="before"></button><div></div><button id="after"></button></div>',
+            );
+            const shadow = element.children[1].attachShadow({ mode: 'open' });
+            shadow.innerHTML = '<input id="in-shadow" />';
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['before', 'in-shadow', 'after']);
+        });
+
+        it('should get the host before its shadow root content', () => {
+            const element = htmlToElement('<div><div id="host" tabindex="0"></div></div>');
+            const shadow = element.firstChild.attachShadow({ mode: 'open' });
+            shadow.innerHTML = '<input id="in-shadow" />';
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['host', 'in-shadow']);
+        });
+
+        it('should get slotted elements at the slot position', () => {
+            const element = htmlToElement('<div><div><button id="slotted"></button></div></div>');
+            const shadow = element.firstChild.attachShadow({ mode: 'open' });
+            shadow.innerHTML = '<input id="first" /><slot></slot><input id="last" />';
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['first', 'slotted', 'last']);
+        });
+
+        it('should skip light DOM children that are not slotted', () => {
+            const element = htmlToElement('<div><div><button id="not-slotted"></button></div></div>');
+            const shadow = element.firstChild.attachShadow({ mode: 'open' });
+            shadow.innerHTML = '<input id="in-shadow" />';
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['in-shadow']);
+        });
+
+        it('should get the slot fallback content when nothing is slotted', () => {
+            const element = htmlToElement('<div><div></div></div>');
+            const shadow = element.firstChild.attachShadow({ mode: 'open' });
+            shadow.innerHTML = '<slot><button id="fallback"></button></slot>';
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['fallback']);
+        });
+
+        it('should get elements slotted through nested slots', () => {
+            const element = htmlToElement('<div><div><button id="slotted"></button></div></div>');
+            const outer = element.firstChild.attachShadow({ mode: 'open' });
+            outer.innerHTML = '<div><slot></slot></div>';
+            const inner = outer.firstChild.attachShadow({ mode: 'open' });
+            inner.innerHTML = '<input id="first" /><slot></slot>';
+            const focusable = getFocusableElements(element);
+            expect(focusable.map((el) => el.id)).toEqual(['first', 'slotted']);
+        });
+    });
 });

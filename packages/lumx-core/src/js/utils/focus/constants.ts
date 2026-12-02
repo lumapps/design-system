@@ -10,3 +10,6 @@ export const TABBABLE_ELEMENTS_SELECTOR =
  * `tabindex="-1"` instead.
  */
 export const DISABLED_SELECTOR = '[hidden], [tabindex="-1"], [disabled]:not([disabled="false"])';
+
+/** CSS selector matching containers whose descendants can not get the focus. */
+export const UNFOCUSABLE_SUBTREE_SELECTOR = '[hidden], [inert]';
