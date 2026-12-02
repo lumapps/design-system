@@ -1,5 +1,7 @@
 import { makeListenerTowerContext, type Listener } from '../function/listenerTower';
+import { getDeepActiveElement } from './getDeepActiveElement';
 import { getFirstAndLastFocusable } from './getFirstAndLastFocusable';
+import { isFocusWithin } from './isFocusWithin';
 import { focusZoneFallback, setupInitialFocus, type SetupInitialFocusOptions } from './setupInitialFocus';
 
 /**
@@ -52,7 +54,7 @@ export function setupFocusTrap(options: SetupFocusTrapOptions, signal: AbortSign
             return;
         }
 
-        const { activeElement } = rootNode;
+        const activeElement = getDeepActiveElement(rootNode);
 
         if (
             // No previous focus.
@@ -60,7 +62,7 @@ export function setupFocusTrap(options: SetupFocusTrapOptions, signal: AbortSign
             // Previous focus is at the end of the focus zone.
             (!evt.shiftKey && activeElement === focusable.last) ||
             // Previous focus is outside the focus zone.
-            !focusZoneElement.contains(activeElement)
+            !isFocusWithin(focusZoneElement)
         ) {
             focusable.first.focus();
             evt.preventDefault();

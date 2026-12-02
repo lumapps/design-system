@@ -8,6 +8,24 @@ function htmlToElement(html: string): any {
 }
 
 describe(getFirstAndLastFocusable.name, () => {
+    it('should get the host first and its shadow root content last', () => {
+        const element = htmlToElement('<div><div id="host" tabindex="0"></div></div>');
+        const shadow = element.firstChild.attachShadow({ mode: 'open' });
+        shadow.innerHTML = '<input id="first" /><input id="last" />';
+        const focusable = getFirstAndLastFocusable(element);
+        expect(focusable.first?.id).toBe('host');
+        expect(focusable.last?.id).toBe('last');
+    });
+
+    it('should get the last element in the slot fallback content', () => {
+        const element = htmlToElement('<div><button id="first"></button><div></div></div>');
+        const shadow = element.children[1].attachShadow({ mode: 'open' });
+        shadow.innerHTML = '<slot><input id="fallback" /></slot>';
+        const focusable = getFirstAndLastFocusable(element);
+        expect(focusable.first?.id).toBe('first');
+        expect(focusable.last?.id).toBe('fallback');
+    });
+
     it('should get empty', () => {
         const element = htmlToElement('<div></div>');
         const focusable = getFirstAndLastFocusable(element);

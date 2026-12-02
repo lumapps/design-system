@@ -192,4 +192,64 @@ describe(setupFocusTrap.name, () => {
         shadowSpy.mockRestore();
         docSpy.mockRestore();
     });
+
+    describe('open shadow root inside the zone', () => {
+        /** Create a light DOM zone with a button and a host element with two fields in an open shadow root. */
+        function makeZoneWithShadowFields() {
+            const { zone } = makeLightZone('<button id="b1">B1</button><div id="host"></div>');
+            const shadow = byId(document, 'host').attachShadow({ mode: 'open' });
+            shadow.innerHTML = '<input id="f1" /><input id="f2" />';
+            return { zone, shadow };
+        }
+
+        it('should cycle to first when Tab from the last field in the shadow root', () => {
+            const { zone, shadow } = makeZoneWithShadowFields();
+            trap({ focusZoneElement: zone });
+            byId(shadow, 'f2').focus();
+            const evt = tab(byId(shadow, 'f2'));
+            expect(evt.defaultPrevented).toBe(true);
+            expect(document.activeElement?.id).toBe('b1');
+        });
+
+        it('should cycle to the last field in the shadow root when Shift+Tab from first', () => {
+            const { zone, shadow } = makeZoneWithShadowFields();
+            trap({ focusZoneElement: zone });
+            byId(document, 'b1').focus();
+            const evt = tab(byId(document, 'b1'), { shift: true });
+            expect(evt.defaultPrevented).toBe(true);
+            expect(shadow.activeElement?.id).toBe('f2');
+        });
+
+        it('should let Tab move between the fields of the shadow root', () => {
+            const { zone, shadow } = makeZoneWithShadowFields();
+            trap({ focusZoneElement: zone });
+            byId(shadow, 'f1').focus();
+            expect(tab(byId(shadow, 'f1')).defaultPrevented).toBe(false);
+            expect(tab(byId(shadow, 'f1'), { shift: true }).defaultPrevented).toBe(false);
+        });
+
+        it('should move the focus into the zone when Tab from a shadow root outside the zone', () => {
+            const { zone } = makeZoneWithShadowFields();
+            const outsideHost = document.createElement('div');
+            document.body.appendChild(outsideHost);
+            const outsideShadow = outsideHost.attachShadow({ mode: 'open' });
+            outsideShadow.innerHTML = '<input id="outside" />';
+            trap({ focusZoneElement: zone });
+            byId(outsideShadow, 'outside').focus();
+            const evt = tab(byId(outsideShadow, 'outside'));
+            expect(evt.defaultPrevented).toBe(true);
+            expect(document.activeElement?.id).toBe('b1');
+        });
+
+        it('should cycle to first when Tab from a nested shadow root field of a zone in shadow DOM', () => {
+            const { root, zone } = makeShadowZone('<button id="b1">B1</button><div id="host"></div>');
+            const nested = byId(root, 'host').attachShadow({ mode: 'open' });
+            nested.innerHTML = '<input id="f1" />';
+            trap({ focusZoneElement: zone });
+            byId(nested, 'f1').focus();
+            const evt = tab(byId(nested, 'f1'));
+            expect(evt.defaultPrevented).toBe(true);
+            expect(root.activeElement?.id).toBe('b1');
+        });
+    });
 });
