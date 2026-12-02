@@ -52,8 +52,11 @@ export function createStorybookVitestConfig(options) {
                 name,
                 passWithNoTests: true,
                 root: path.join(configDir, '..'),
+                // @storybook/addon-vitest sets allowWrite to false when not set, which blocks the screenshot writes.
+                api: { allowWrite: true },
                 browser: {
                     enabled: true,
+                    api: { allowWrite: true },
                     provider: playwright({
                         contextOptions: {
                             // Reduce animations (not great in screenshots)
