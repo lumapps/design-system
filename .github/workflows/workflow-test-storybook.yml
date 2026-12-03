@@ -64,6 +64,17 @@ jobs:
               env:
                   SNAPSHOT_ONLY: ${{ inputs.update && 'true' || '' }}
 
+            - name: 'Check updated baselines'
+              if: ${{ inputs.update && steps.test-storybook.outcome == 'success' }}
+              run: |
+                  # The test run does not fail when the screenshot writes fail: without this check, the cache keeps old baselines
+                  count=$(find ${{ matrix.visDir }} -path '*__baselines__/*.png' | wc -l)
+                  echo "Found $count baseline screenshots"
+                  if [ "$count" -eq 0 ]; then
+                      echo "::error::No baseline screenshot written in ${{ matrix.visDir }}"
+                      exit 1
+                  fi
+
             - name: 'Upload visual report artifacts'
               if: always()
               uses: actions/upload-artifact@v7
