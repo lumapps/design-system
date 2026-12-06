@@ -7,6 +7,6 @@
         "generate": "node generate-demo-stories.mjs"
     },
     "dependencies": {
-        "glob": "^7.1.6"
+        "glob": "^14.0.6"
     }
 }
