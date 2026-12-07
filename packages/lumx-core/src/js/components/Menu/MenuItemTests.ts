@@ -68,6 +68,25 @@ export function menuItemTests(renderOptions: SetupOptions<any>) {
                 const button = screen.getByRole('button', { name: 'Enabled' });
                 expect(button).not.toHaveAttribute('aria-disabled');
             });
+
+            it('should set aria-disabled when disabled is true', () => {
+                setup({ disabled: true, children: 'Disabled' }, renderOptions);
+                const button = screen.getByRole('button', { name: 'Disabled' });
+                expect(button).toHaveAttribute('aria-disabled', 'true');
+            });
+
+            it('should not call handleClick when disabled is true', async () => {
+                const handleClick = vi.fn();
+                setup({ handleClick, disabled: true, children: 'Disabled' }, renderOptions);
+                const button = screen.getByRole('button', { name: 'Disabled' });
+                await userEvent.click(button);
+                expect(handleClick).not.toHaveBeenCalled();
+            });
+
+            it('should not set the native disabled attribute on the root li when disabled is true', () => {
+                const { menuItem } = setup({ disabled: true, children: 'Disabled' }, renderOptions);
+                expect(menuItem).not.toHaveAttribute('disabled');
+            });
         });
     });
 }

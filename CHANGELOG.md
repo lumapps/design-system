@@ -9,8 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
--   `@lumx/react`, `@lumx/vue`: focus trap of `Dialog`, `AlertDialog`, `Lightbox`, `PopoverDialog` and `Popover` (`focusTrap`): include the focusable elements inside open shadow roots (web components).
--   `@lumx/react`, `@lumx/vue`: `MenuItem`, `SelectionChipGroup`, `Combobox.Option` (also `SelectButton.Option` and `SelectTextField.Option`), `SelectTextField` and `TimePickerField`: accept `disabled` as an alias of `isDisabled` (`is-disabled` in Vue).
+-   `@lumx/react`, `@lumx/vue`:
+    -   focus trap of `Dialog`, `AlertDialog`, `Lightbox`, `PopoverDialog` and `Popover` (`focusTrap`): include the focusable elements inside open shadow roots (web components).
+    -   `MenuItem`, `SelectionChipGroup`, `Combobox.Option` (also `SelectButton.Option` and `SelectTextField.Option`), `SelectTextField` and `TimePickerField`: accept `disabled` as an alias of `isDisabled` (`is-disabled` in Vue).
 
 ## [4.30.0][] - 2026-11-30
 
