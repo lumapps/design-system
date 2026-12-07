@@ -1,10 +1,11 @@
+/* eslint-disable vue/one-component-per-file */
 import { defineComponent, h, nextTick, ref, shallowRef } from 'vue';
 import { render, screen, cleanup } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import BaseTooltipTests, { setup } from '@lumx/core/js/components/Tooltip/Tests';
 import { CLASSNAME } from '@lumx/core/js/components/Tooltip';
 import { commonTestsSuiteVTL, type SetupRenderOptions } from '@lumx/vue/testing';
-import { queryByClassName } from '@lumx/core/testing/queries';
+import { getByClassName, queryByClassName } from '@lumx/core/testing/queries';
 
 import { Tooltip } from '.';
 import { Button } from '../button';
@@ -12,6 +13,8 @@ import { useCallbackOnEscape } from '../../composables/useCallbackOnEscape';
 
 // Clean up teleported tooltip elements between tests
 afterEach(() => {
+    // Blur before the unmount, else a focused anchor breaks the `userEvent.tab()` of a later test.
+    (document.activeElement as HTMLElement | null)?.blur();
     cleanup();
     // Remove any tooltips teleported to body
     document.querySelectorAll('[role="tooltip"]').forEach((el) => el.remove());
@@ -128,6 +131,59 @@ describe('<Tooltip />', () => {
                 const button = screen.queryByRole('button');
                 expect(button).toBeInTheDocument();
                 expect(button).toHaveAttribute('aria-labelledby', tooltip?.id);
+            });
+        });
+
+        describe('scoped styles', () => {
+            const renderInScopedParent = (children: () => any) => {
+                const Parent = defineComponent({
+                    setup() {
+                        return () => h(Tooltip, { label: 'Tooltip label', forceOpen: true }, children);
+                    },
+                });
+                Object.assign(Parent, { __scopeId: 'data-v-parent' });
+                return render(Parent);
+            };
+
+            it('should forward the scope id of a scoped parent to the anchor element', () => {
+                renderInScopedParent(() => h(Button, () => 'Anchor'));
+
+                const button = screen.getByRole('button', { name: 'Anchor' });
+                expect(button).toHaveAttribute('data-v-parent');
+            });
+
+            it('should forward the scope id of a scoped parent to the text-slot anchor wrapper', () => {
+                renderInScopedParent(() => 'text content');
+
+                const anchorWrapper = getByClassName(document.body, 'lumx-tooltip-anchor-wrapper');
+                expect(anchorWrapper).toHaveAttribute('data-v-parent');
+            });
+
+            it('should not forward the scope id of a scoped parent to the tooltip popup', () => {
+                renderInScopedParent(() => h(Button, () => 'Anchor'));
+
+                const tooltip = screen.getByRole('tooltip');
+                expect(tooltip).not.toHaveAttribute('data-v-parent');
+            });
+
+            it('should keep the scope id, the anchor element and its focus when the label becomes empty', async () => {
+                const label = ref('Tooltip label');
+                const Parent = defineComponent({
+                    setup() {
+                        return () => h(Tooltip, { label: label.value }, () => h(Button, () => 'Anchor'));
+                    },
+                });
+                Object.assign(Parent, { __scopeId: 'data-v-parent' });
+                render(Parent);
+                const button = screen.getByRole('button', { name: 'Anchor' });
+                button.focus();
+
+                label.value = '';
+                await nextTick();
+
+                expect(screen.getByRole('button', { name: 'Anchor' })).toBe(button);
+                expect(button).toHaveFocus();
+                expect(button).toHaveAttribute('data-v-parent');
             });
         });
     });

@@ -1,3 +1,4 @@
+/* eslint-disable vue/one-component-per-file */
 import { render, screen } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import { defineComponent, h } from 'vue';
@@ -149,6 +150,26 @@ describe('<Combobox>', () => {
                 viaContext: true,
                 defaultTheme: 'light',
             },
+        });
+
+        it('should forward the scope id of a scoped parent to the button element', () => {
+            const ScopedButton = defineComponent({
+                setup() {
+                    return () => h(ComboboxButton, { label: 'Select a fruit', class: 'fruit-btn' });
+                },
+            });
+            Object.assign(ScopedButton, { __scopeId: 'data-v-parent' });
+            const Wrapper = defineComponent({
+                setup() {
+                    return () => h(ComboboxProvider, null, { default: () => h(ScopedButton) });
+                },
+            });
+
+            render(Wrapper);
+
+            const button = getByClassName(document.body, COMBOBOX_BUTTON_CLASSNAME);
+            expect(button).toHaveAttribute('data-v-parent');
+            expect(button).toHaveClass('fruit-btn');
         });
     });
 });
