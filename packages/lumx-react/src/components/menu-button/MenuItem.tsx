@@ -3,8 +3,9 @@ import type { ReactElement, Ref } from 'react';
 
 import { forwardRef } from '@lumx/react/utils/react/forwardRef';
 import { useMergeRefs } from '@lumx/react/utils/react/mergeRefs';
+import { useDisableStateProps } from '@lumx/react/utils/disabled/useDisableStateProps';
 import { HasPolymorphicAs } from '@lumx/react/utils/type';
-import { GenericProps, HasRequiredLinkHref } from '@lumx/core/js/types';
+import { GenericProps, HasAriaDisabled, HasDisabled, HasRequiredLinkHref } from '@lumx/core/js/types';
 import { ColorPalette } from '@lumx/core/js/constants';
 import {
     MenuItem as UI,
@@ -25,6 +26,8 @@ export type MenuItemActionProps<E extends ElementType = 'button'> = HasPolymorph
 /** MenuItem props. */
 export interface MenuItemProps<E extends ElementType = 'button'>
     extends GenericProps,
+        HasDisabled,
+        HasAriaDisabled,
         ReactToJSX<UIProps, MenuItemPropsToOverride> {
     /** Item label content. */
     children?: ReactNode;
@@ -57,14 +60,15 @@ export const MenuItem: {
     className: typeof CLASSNAME;
 } = forwardRef<MenuItemProps, HTMLLIElement>((props, ref) => {
     const { handle } = useMenuContext();
-    const { children, icon, afterIcon, color, before, after, isDisabled, onClick, actionProps, ...rest } = props;
+    const { isAnyDisabled, otherProps } = useDisableStateProps(props);
+    const { children, icon, afterIcon, color, before, after, onClick, actionProps, ...rest } = otherProps;
 
     const internalRef = useRef<HTMLLIElement>(null);
     const actionRef = useRef<HTMLElement>(null);
     const mergedRef = useMergeRefs(ref, internalRef);
 
     const handleClick = (event: SyntheticEvent) => {
-        if (isDisabled) {
+        if (isAnyDisabled) {
             event.preventDefault();
             return;
         }
@@ -109,7 +113,7 @@ export const MenuItem: {
                 {children}
             </Text>
         ),
-        isDisabled,
+        isDisabled: isAnyDisabled,
         actionProps,
         handleClick,
     });

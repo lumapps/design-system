@@ -382,6 +382,19 @@ export default function timePickerFieldTests({ components, renderWithState }: Ti
         });
     });
 
+    describe('Disabled state', () => {
+        it('should set the native disabled attribute on the input and not open on click', async () => {
+            renderWithState(defaultTemplate, { disabled: true });
+            const input = screen.getByRole('combobox') as HTMLInputElement;
+
+            expect(input.disabled).toBe(true);
+
+            await userEvent.click(input);
+
+            expect(input.getAttribute('aria-expanded')).toBe('false');
+        });
+    });
+
     describe('selection via click', () => {
         it('emits a Date matching the picked option time-of-day', async () => {
             const onChange = vi.fn();

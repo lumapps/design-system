@@ -1094,6 +1094,17 @@ export default function selectTextFieldTests({ components, renderWithState }: Se
             // A natively disabled input should not receive focus
             expect(document.activeElement).not.toBe(input);
         });
+
+        it('should treat disabled as an alias of isDisabled', async () => {
+            renderWithState(defaultTemplate, { disabled: true, value: FRUITS[0] });
+            const input = getInput();
+
+            expect(input.disabled).toBe(true);
+
+            await userEvent.click(input);
+
+            expect(input.getAttribute('aria-expanded')).toBe('false');
+        });
     });
 
     // ─── Aria-disabled state ─────────────────────────────────────

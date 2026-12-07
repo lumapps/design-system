@@ -1,4 +1,4 @@
-import { defineComponent, ref, useAttrs, watch, toRef } from 'vue';
+import { computed, defineComponent, ref, useAttrs, watch, toRef } from 'vue';
 
 import {
     ListboxOption as UI,
@@ -7,10 +7,11 @@ import {
     COMPONENT_NAME,
     CLASSNAME,
 } from '@lumx/core/js/components/Listbox/ListboxOption';
-import type { JSXElement } from '@lumx/core/js/types';
+import type { HasAriaDisabled, HasDisabled, JSXElement } from '@lumx/core/js/types';
 
 import { useId } from '../../composables/useId';
 import { useClassName } from '../../composables/useClassName';
+import { useDisableStateProps } from '../../composables/useDisableStateProps';
 import { useWatchDisposable } from '../../composables/useWatchDisposable';
 import { getName, keysOf, VueToJSXProps } from '../../utils/VueToJSX';
 import { Tooltip } from '../tooltip';
@@ -24,12 +25,14 @@ import { optionActiveEvent } from '@lumx/core/js/components/Composite/constants'
 export type ListboxOptionProps = VueToJSXProps<
     UIProps,
     ListboxOptionPropsToOverride | 'descriptionId' | 'hidden' | 'isGrid' | 'id'
-> & {
-    /** Props forwarded to a Tooltip wrapping the option trigger element. */
-    tooltipProps?: Partial<TooltipProps>;
-    /** Props forwarded to the inner action element (e.g. `{ as: 'a', href: '/foo' }`). */
-    actionProps?: Record<string, any>;
-};
+> &
+    HasDisabled &
+    HasAriaDisabled & {
+        /** Props forwarded to a Tooltip wrapping the option trigger element. */
+        tooltipProps?: Partial<TooltipProps>;
+        /** Props forwarded to the inner action element (e.g. `{ as: 'a', href: '/foo' }`). */
+        actionProps?: Record<string, any>;
+    };
 
 export const emitSchema = {
     click: () => true,
@@ -52,6 +55,7 @@ const ListboxOption = defineComponent(
         const descriptionId = useId();
         const optionRef = ref<HTMLElement | null>(null);
         const isFiltered = ref(false);
+        const { isAnyDisabled } = useDisableStateProps(computed(() => ({ ...props, ...attrs })));
 
         // Force the tooltip open while the option is the active descendant (keyboard highlight).
         const isActive = useCompositeEvent(list, optionActiveEvent(optionId), false);
@@ -114,7 +118,7 @@ const ListboxOption = defineComponent(
                     description: props.description,
                     children,
                     isSelected: props.isSelected,
-                    isDisabled: props.isDisabled,
+                    isDisabled: isAnyDisabled.value,
                     isGrid,
                     before,
                     after,
@@ -139,6 +143,8 @@ const ListboxOption = defineComponent(
             'value',
             'description',
             ['isDisabled', Boolean],
+            ['disabled', Boolean],
+            ['aria-disabled', Boolean, String],
             ['isSelected', Boolean],
             'tooltipProps',
             'actionProps',

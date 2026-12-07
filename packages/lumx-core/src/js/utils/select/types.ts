@@ -1,4 +1,5 @@
 import type { HasAriaDisabled } from '../../types/HasAriaDisabled';
+import type { HasDisabled } from '../../types/HasDisabled';
 import type { HasTheme } from '../../types/HasTheme';
 import type { JSXElement, Selector } from '../../types';
 import type { InputLabelProps } from '../../components/InputLabel';
@@ -189,6 +190,7 @@ export interface BaseSelectTextFieldWrapperProps<O>
             'options' | 'getOptionId' | 'getOptionName' | 'getOptionDescription' | 'getSectionId'
         >,
         HasAriaDisabled,
+        HasDisabled,
         HasTheme {
     /** Selection type: 'single' or 'multiple'. */
     selectionType: 'single' | 'multiple';
@@ -242,8 +244,6 @@ export interface BaseSelectTextFieldWrapperProps<O>
     placeholder?: string;
     /** Leading icon (SVG path). */
     icon?: string;
-    /** Disabled state. */
-    isDisabled?: boolean;
     /**
      * Required field indicator. Marks the label and sets `aria-required` on the input.
      * The native `required` attribute is not used: the input text is not the field value.

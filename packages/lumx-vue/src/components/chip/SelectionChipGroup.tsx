@@ -17,9 +17,11 @@ import {
 } from '@lumx/core/js/components/Chip/SelectionChipGroup';
 import { CLASSNAME as CHIP_CLASSNAME } from '@lumx/core/js/components/Chip';
 import { setupSelectionChipGroupEvents } from '@lumx/core/js/components/Chip/setupSelectionChipGroupEvents';
+import type { HasAriaDisabled, HasDisabled } from '@lumx/core/js/types';
 
 import { useClassName } from '../../composables/useClassName';
 import { useTheme } from '../../composables/useTheme';
+import { useDisableStateProps } from '../../composables/useDisableStateProps';
 import { useRovingTabIndexContainer } from '../../composables/useRovingTabIndexContainer';
 import { getName, keysOf, VueToJSXProps } from '../../utils/VueToJSX';
 import { isComponentType } from '../../utils/isComponentType';
@@ -34,10 +36,12 @@ import ChipGroup from './ChipGroup';
  * Props omit 'ref' (handled internally).
  * inputRef is added here for Vue (ref to an associated input element for backspace focus handling).
  */
-export type SelectionChipGroupProps<O = any> = VueToJSXProps<UIProps<O>> & {
-    /** Ref to the associated input element (for focus restoration on backspace) */
-    inputRef?: HTMLInputElement | null;
-};
+export type SelectionChipGroupProps<O = any> = VueToJSXProps<UIProps<O>> &
+    HasDisabled &
+    HasAriaDisabled & {
+        /** Ref to the associated input element (for focus restoration on backspace) */
+        inputRef?: HTMLInputElement | null;
+    };
 
 /** SelectionChipGroup emit schema */
 export const emitSchema = {
@@ -84,6 +88,7 @@ const SelectionChipGroup = defineComponent(
         const className = useClassName(() => props.class);
         const defaultTheme = useTheme();
         const containerRef = ref<ComponentPublicInstance | null>(null);
+        const { isAnyDisabled, otherProps } = useDisableStateProps(computed(() => ({ ...props, ...attrs })));
 
         // Unwrap Vue component instance to the root DOM element
         const getContainer = (): HTMLElement | null => containerRef.value?.$el ?? containerRef.value ?? null;
@@ -131,7 +136,7 @@ const SelectionChipGroup = defineComponent(
                 return { ...chipProps, ...definedSlotProps };
             };
 
-            const { class: _class, ...restProps } = props;
+            const { class: _class, ...restOtherProps } = otherProps.value;
 
             /*
              * Selector<O> is not assignable to Selector<any>/Selector<unknown> due to function
@@ -140,14 +145,14 @@ const SelectionChipGroup = defineComponent(
              */
             return UI(
                 {
-                    ...attrs,
-                    ...restProps,
+                    ...restOtherProps,
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     getOptionId: props.getOptionId as any,
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     getOptionName: props.getOptionName as any,
                     className: className.value,
                     theme: props.theme || defaultTheme.value,
+                    isDisabled: isAnyDisabled.value,
                     getChipProps,
                     ref: containerRef,
                 },
@@ -166,6 +171,8 @@ const SelectionChipGroup = defineComponent(
             'label',
             'chipRemoveLabel',
             ['isDisabled', Boolean],
+            ['disabled', Boolean],
+            ['aria-disabled', Boolean, String],
             'theme',
             'class',
             'inputRef',
