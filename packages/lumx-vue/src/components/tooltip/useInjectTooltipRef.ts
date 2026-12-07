@@ -15,6 +15,8 @@ interface Options {
     hasLabel: boolean;
     /** Choose how the tooltip text should link to the anchor */
     ariaLinkMode: 'aria-describedby' | 'aria-labelledby';
+    /** Scope ids of the parent chain, to forward to the anchor so its `<style scoped>` rules apply */
+    scopeIds: string[];
 }
 
 /**
@@ -43,17 +45,20 @@ function isDisabledVNode(vnode: VNode): boolean {
  * - For text/fragment/multiple children/disabled elements: wrap in a div.
  */
 export function useInjectTooltipRef(options: Options): VNode {
-    const { slotContent, setAnchorElement, isMounted, id, label, hasLabel, ariaLinkMode } = options;
+    const { slotContent, setAnchorElement, isMounted, id, label, hasLabel, ariaLinkMode, scopeIds } = options;
 
     if (!slotContent) return h(Fragment, slotContent);
 
     const children = renderSlotFragments(slotContent);
     const firstChild = children.find((c) => c.type !== Comment);
+    // The empty-value attribute form Vue itself sets for a scope id.
+    const scopeIdProps = Object.fromEntries(scopeIds.map((scopeId) => [scopeId, '']));
 
     // No tooltip needed
     if (!hasLabel) {
         // Keep the same node type as the cloned anchor, else Vue re-creates the anchor and it loses the focus.
-        return children.length === 1 && firstChild ? firstChild : h(Fragment, slotContent);
+        if (children.length !== 1 || !firstChild) return h(Fragment, slotContent);
+        return scopeIds.length > 0 ? cloneVNode(firstChild, scopeIdProps) : firstChild;
     }
 
     // Only add link when mounted
@@ -62,7 +67,7 @@ export function useInjectTooltipRef(options: Options): VNode {
     // Single non-disabled element slot: clone with injected props
     // Skip text nodes (Symbol(v-txt)) as they can't receive refs
     if (firstChild && children.length === 1 && firstChild.type !== Text && !isDisabledVNode(firstChild)) {
-        const extraProps: Record<string, any> = { ref: setAnchorElement };
+        const extraProps: Record<string, any> = { ...scopeIdProps, ref: setAnchorElement };
 
         // Do not add label/description if the tooltip label is already in aria-label
         if (linkId && label !== firstChild.props?.['aria-label']) {
@@ -75,6 +80,7 @@ export function useInjectTooltipRef(options: Options): VNode {
 
     // Fallback: wrap in a <div>
     const wrapperProps: Record<string, any> = {
+        ...scopeIdProps,
         class: 'lumx-tooltip-anchor-wrapper',
         ref: setAnchorElement,
     };

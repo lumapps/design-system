@@ -13,6 +13,7 @@ import {
 import { useId } from '../../composables/useId';
 import { useClassName } from '../../composables/useClassName';
 import { useCallbackOnEscape } from '../../composables/useCallbackOnEscape';
+import { useInheritedScopeIds } from '../../composables/useInheritedScopeIds';
 import { useTooltipOpen } from './useTooltipOpen';
 import { useInjectTooltipRef } from './useInjectTooltipRef';
 import { provideTooltipContext } from './context';
@@ -37,6 +38,7 @@ export const Tooltip = defineComponent(
     (props: TooltipProps, { slots }) => {
         const id = useId();
         const className = useClassName(() => props.class);
+        const getInheritedScopeIds = useInheritedScopeIds();
         const anchorElement = ref<HTMLElement | null>(null);
         const popperElement = ref<HTMLElement | null>(null);
 
@@ -116,6 +118,7 @@ export const Tooltip = defineComponent(
                 label: resolvedLabel.value,
                 hasLabel: hasLabel.value,
                 ariaLinkMode: ariaLinkMode.value,
+                scopeIds: getInheritedScopeIds(),
             });
 
             return (

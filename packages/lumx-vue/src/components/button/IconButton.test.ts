@@ -77,6 +77,48 @@ describe('<IconButton />', () => {
             const tooltip = screen.queryByRole('tooltip');
             expect(tooltip).not.toBeInTheDocument();
         });
+
+        it('should forward the scope id of a scoped parent to the button element', () => {
+            const Parent = defineComponent({
+                components: { IconButton },
+                template: `<IconButton class="save-btn" label="Save" />`,
+            });
+            Object.assign(Parent, { __scopeId: 'data-v-parent' });
+
+            render(Parent);
+
+            const button = screen.getByRole('button', { name: 'Save' });
+            expect(button).toHaveAttribute('data-v-parent');
+            expect(button).toHaveClass('save-btn');
+        });
+
+        it('should forward the scope id of a scoped parent to the button element with hideTooltip', () => {
+            const Parent = defineComponent({
+                components: { IconButton },
+                template: `<IconButton class="save-btn" label="Save" hide-tooltip />`,
+            });
+            Object.assign(Parent, { __scopeId: 'data-v-parent' });
+
+            render(Parent);
+
+            const button = screen.getByRole('button', { name: 'Save' });
+            expect(button).toHaveAttribute('data-v-parent');
+            expect(button).toHaveClass('save-btn');
+        });
+
+        it('should forward the scope id of a scoped parent to the button element with hasBackground', () => {
+            const Parent = defineComponent({
+                components: { IconButton },
+                template: `<IconButton class="save-btn" label="Save" has-background />`,
+            });
+            Object.assign(Parent, { __scopeId: 'data-v-parent' });
+
+            render(Parent);
+
+            const button = screen.getByRole('button', { name: 'Save' });
+            expect(button).toHaveAttribute('data-v-parent');
+            expect(button).toHaveClass('save-btn');
+        });
     });
 
     describe('Disabled state', () => {
