@@ -1,5 +1,6 @@
-import { defineComponent, ref } from 'vue';
-import { render, waitFor } from '@testing-library/vue';
+/* eslint-disable vue/one-component-per-file */
+import { defineComponent, h, ref } from 'vue';
+import { render, screen, waitFor } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import { expectTypeOf } from 'vitest';
 
@@ -328,6 +329,93 @@ describe('<SelectButton>', () => {
 
             await waitFor(() => {
                 expect(document.body.querySelector('[data-testid="out"]')).toHaveTextContent('Apple,Cherry');
+            });
+        });
+
+        // ─── Parent scoped styles ────────────────────────────────
+
+        describe('parent scoped styles', () => {
+            it('places the scope id and the class of the parent on the default trigger', () => {
+                const Parent = defineComponent({
+                    setup() {
+                        return () =>
+                            h(SelectButton, {
+                                label: 'Select a fruit',
+                                options: FRUITS,
+                                getOptionId: 'id',
+                                getOptionName: 'name',
+                                class: 'status-select',
+                            });
+                    },
+                });
+                Object.assign(Parent, { __scopeId: 'data-v-parent' });
+
+                render(Parent);
+
+                const trigger = screen.getByRole('combobox');
+                expect(trigger).toHaveAttribute('data-v-parent');
+                expect(trigger).toHaveClass('status-select');
+            });
+
+            it('places the scope id of the parent on the root of the #button slot', () => {
+                const Parent = defineComponent({
+                    setup() {
+                        return () =>
+                            h(
+                                SelectButton,
+                                { label: 'Select a fruit', options: FRUITS, getOptionId: 'id', getOptionName: 'name' },
+                                { button: (slotProps: any) => h('button', slotProps.buttonProps) },
+                            );
+                    },
+                });
+                Object.assign(Parent, { __scopeId: 'data-v-parent' });
+
+                render(Parent);
+
+                expect(screen.getByRole('combobox')).toHaveAttribute('data-v-parent');
+            });
+
+            it('gives the open list no scope id of the parent', async () => {
+                const Parent = defineComponent({
+                    setup() {
+                        return () =>
+                            h(SelectButton, {
+                                label: 'Select a fruit',
+                                options: FRUITS,
+                                getOptionId: 'id',
+                                getOptionName: 'name',
+                            });
+                    },
+                });
+                Object.assign(Parent, { __scopeId: 'data-v-parent' });
+
+                render(Parent);
+
+                const user = userEvent.setup();
+                await user.click(screen.getByRole('combobox'));
+
+                const list = await screen.findByRole('listbox');
+                expect(list).not.toHaveAttribute('data-v-parent');
+            });
+
+            it('gives the trigger no data-v- attribute when the parent has no scope id', () => {
+                const Parent = defineComponent({
+                    setup() {
+                        return () =>
+                            h(SelectButton, {
+                                label: 'Select a fruit',
+                                options: FRUITS,
+                                getOptionId: 'id',
+                                getOptionName: 'name',
+                            });
+                    },
+                });
+
+                render(Parent);
+
+                const trigger = screen.getByRole('combobox');
+                const scopeAttrs = trigger.getAttributeNames().filter((name) => name.startsWith('data-v-'));
+                expect(scopeAttrs).toHaveLength(0);
             });
         });
 
