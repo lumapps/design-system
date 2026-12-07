@@ -32,6 +32,7 @@ import { useWrappedRenderSectionTitleSlot } from '../combobox/useWrappedRenderSe
 import { useHasEventListener } from '../../composables/useHasEventListener';
 import { useClassName } from '../../composables/useClassName';
 import { useDisableStateProps } from '../../composables/useDisableStateProps';
+import { useInheritedScopeIds } from '../../composables/useInheritedScopeIds';
 
 /**
  * Props exposed to the `#button` scoped slot of `<SelectButton>`.
@@ -66,7 +67,8 @@ export interface SelectButtonButtonSlotProps {
      *
      * Contains: `role="combobox"`, `aria-controls`, `aria-haspopup="listbox"`,
      * `aria-expanded`, `aria-activedescendant=""`, the internal `ref` callback,
-     * `className`, and any caller-provided button attrs.
+     * `className`, any caller-provided button attrs, and the scope attributes
+     * (`data-v-…`) of the parent component.
      */
     buttonProps: Record<string, any>;
     /**
@@ -203,6 +205,8 @@ const SelectButton = defineComponent(
         // Merge `class` prop with `className` attr (React-style attr from core JSX).
         const className = useClassName(() => props.class);
 
+        const getInheritedScopeIds = useInheritedScopeIds();
+
         /*
          * Resolve disabled state from props and any React-named attrs (`ariaDisabled`,
          * `aria-disabled`) forwarded by the core JSX layer.
@@ -258,6 +262,9 @@ const SelectButton = defineComponent(
 
         return () => {
             const listStatus = props.listStatus ?? 'idle';
+            // The core SelectButton renders a fragment root, so Vue stops its own scope-id walk
+            // before the trigger: forward the ids here instead.
+            const scopeIdAttrs = Object.fromEntries(getInheritedScopeIds().map((scopeId) => [scopeId, '']));
 
             return UI(
                 {
@@ -274,6 +281,7 @@ const SelectButton = defineComponent(
                     labelDisplayMode: props.labelDisplayMode,
                     buttonProps: {
                         ...attrs,
+                        ...scopeIdAttrs,
                         ...disabledStateProps.value,
                         className: className.value,
                         renderButton: renderButton.value,
