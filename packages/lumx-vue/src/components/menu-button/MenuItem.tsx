@@ -48,9 +48,7 @@ const MenuItem = defineComponent(
         const { handle } = useMenuContext();
         const className = useClassName(() => props.class);
         const internalRef = ref<HTMLLIElement | null>(null);
-        const { isAnyDisabled, otherProps } = useDisableStateProps(
-            computed(() => ({ ...props, ...attrs })),
-        );
+        const { isAnyDisabled, otherProps } = useDisableStateProps(computed(() => ({ ...props, ...attrs })));
 
         const onClick = (event: any) => {
             if (isAnyDisabled.value) {

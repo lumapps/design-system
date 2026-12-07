@@ -23,11 +23,7 @@ import { useRovingTabIndexContainer } from '../../hooks/useRovingTabIndexContain
 /**
  * Defines the props of the component.
  */
-export interface SelectionChipGroupProps<O>
-    extends GenericProps,
-        HasDisabled,
-        HasAriaDisabled,
-        ReactToJSX<UIProps<O>> {
+export interface SelectionChipGroupProps<O> extends GenericProps, HasDisabled, HasAriaDisabled, ReactToJSX<UIProps<O>> {
     /** Callback on option array selected */
     onChange?(newValue?: O[]): void;
     /** Input ref to restore focus */
