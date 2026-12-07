@@ -60,7 +60,19 @@
         "svgtofont/svgo": "^3.3.5",
         "@ardatan/relay-compiler/immutable": "^3.8.4",
         "gatsby/path-to-regexp": "0.1.13",
-        "decode-uri-component": "^0.5.1"
+        "decode-uri-component": "^0.5.1",
+        "js-beautify/glob": "^14.0.6",
+        "rimraf@npm:6.1.2/glob": "^14.0.6",
+        "storybook-addon-vis/glob": "^14.0.6",
+        "vitest-plugin-vis/glob": "^14.0.6",
+        "@joshwooding/vite-plugin-react-docgen-typescript/glob": "^14.0.6",
+        "editorconfig/minimatch": "^11.0.10",
+        "@typescript-eslint/typescript-estree/minimatch": "^11.0.10",
+        "@vue/language-core/minimatch": "^11.0.10",
+        "@microsoft/api-extractor/minimatch": "^11.0.10",
+        "@ts-morph/common/minimatch": "^11.0.10",
+        "nx/minimatch": "^11.0.10",
+        "gatsby/webpack-dev-middleware": "^7.4.6"
     },
     "scripts": {
         "build:libs": "nx run-many --target=build --projects=@lumx/icons,@lumx/core,@lumx/react,@lumx/vue",
