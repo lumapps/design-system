@@ -1,7 +1,6 @@
 import path from 'path';
 import sass from 'sass';
 import fs from 'fs/promises';
-import glob from 'glob';
 import postcss from 'postcss';
 
 import typescript from '@rollup/plugin-typescript';

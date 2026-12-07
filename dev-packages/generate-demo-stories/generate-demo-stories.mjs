@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import glob from 'glob';
+import { globSync } from 'glob';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -58,7 +58,7 @@ function toPascalCase(name) {
  */
 function scanDemos(fw, ext) {
     const pattern = `${CATEGORIES_GLOB}/*/${fw}/*${ext}`;
-    const files = glob.sync(pattern, { cwd: CONTENT_DIR });
+    const files = globSync(pattern, { cwd: CONTENT_DIR }).sort((a, b) => a.localeCompare(b, 'en'));
 
     // Group files by category/folder
     /** @type {Map<string, { folder: string, sourceDir: string, storyTitle: string, demos: { name: string, storyName: string }[] }>} */
