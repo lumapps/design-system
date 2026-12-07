@@ -11,6 +11,7 @@ import { Combobox, type ComboboxPopoverProps } from '../combobox';
 import { wrapRenderOption } from '../combobox/wrapRenderOption';
 import { InfiniteScroll } from '../../utils/InfiniteScroll';
 import { useMergeRefs } from '../../utils/react/mergeRefs';
+import { useDisableStateProps } from '../../utils/disabled/useDisableStateProps';
 import { SelectionChipGroup } from '../chip/SelectionChipGroup';
 
 interface BaseSelectTextFieldProps<O = any> extends BaseSelectTextFieldWrapperProps<O>, HasClassName {
@@ -131,8 +132,6 @@ export const SelectTextField = <O,>(props: SelectTextFieldProps<O>) => {
         labelProps,
         placeholder,
         icon,
-        isDisabled,
-        'aria-disabled': ariaDisabled,
         isRequired,
         hasError,
         error,
@@ -165,7 +164,7 @@ export const SelectTextField = <O,>(props: SelectTextFieldProps<O>) => {
         translations,
     } = props;
 
-    const isAnyDisabled = !!isDisabled || ariaDisabled === true || ariaDisabled === 'true';
+    const { isAnyDisabled, disabledStateProps } = useDisableStateProps(props);
     const isMultiple = selectionType === 'multiple';
     const renderChip = isMultiple ? (props as MultipleSelectTextFieldProps<O>).renderChip : undefined;
     const getChipProps = isMultiple ? (props as MultipleSelectTextFieldProps<O>).getChipProps : undefined;
@@ -331,8 +330,7 @@ export const SelectTextField = <O,>(props: SelectTextFieldProps<O>) => {
                 onFocus,
                 onKeyDown,
                 inputRef: mergedInputRef,
-                isDisabled,
-                'aria-disabled': ariaDisabled,
+                ...disabledStateProps,
                 isRequired,
                 hasError,
                 error,

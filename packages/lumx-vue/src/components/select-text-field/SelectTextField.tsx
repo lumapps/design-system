@@ -395,6 +395,7 @@ const SelectTextField = defineComponent(
             'placeholder',
             'icon',
             ['isDisabled', Boolean],
+            ['disabled', Boolean],
             ['aria-disabled', Boolean, String],
             ['isRequired', Boolean],
             ['hasError', Boolean],

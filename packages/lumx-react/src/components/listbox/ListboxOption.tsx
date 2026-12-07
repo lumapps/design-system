@@ -2,7 +2,8 @@ import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { forwardRef } from '@lumx/react/utils/react/forwardRef';
 import { useMergeRefs } from '@lumx/react/utils/react/mergeRefs';
-import { GenericProps } from '@lumx/core/js/types';
+import { useDisableStateProps } from '@lumx/react/utils/disabled/useDisableStateProps';
+import { GenericProps, HasAriaDisabled, HasDisabled } from '@lumx/core/js/types';
 import {
     ListboxOption as UI,
     ListboxOptionProps as UIProps,
@@ -23,7 +24,11 @@ import { useListboxHandle } from './context/useListboxHandle';
 /**
  * Props for Combobox.Option component.
  */
-export interface ListboxOptionProps extends GenericProps, ReactToJSX<UIProps, ListboxOptionPropsToOverride> {
+export interface ListboxOptionProps
+    extends GenericProps,
+        HasDisabled,
+        HasAriaDisabled,
+        ReactToJSX<UIProps, ListboxOptionPropsToOverride> {
     /** Display label for the option. */
     children?: ReactNode;
     /** On option clicked (or activated with keyboard) */
@@ -60,19 +65,19 @@ export interface ListboxOptionProps extends GenericProps, ReactToJSX<UIProps, Li
  * @return React element.
  */
 export const ListboxOption = forwardRef<ListboxOptionProps, HTMLLIElement>((props, ref) => {
+    const { isAnyDisabled, otherProps } = useDisableStateProps(props);
     const {
         value,
         description,
         children,
         isSelected,
-        isDisabled,
         before,
         after,
         tooltipProps,
         actionProps,
         onClick,
         ...forwardedProps
-    } = props;
+    } = otherProps;
     const { type } = useCompositeContext();
     const list = useListboxHandle();
     const isGrid = type === 'grid';
@@ -117,7 +122,7 @@ export const ListboxOption = forwardRef<ListboxOptionProps, HTMLLIElement>((prop
                     description,
                     children,
                     isSelected,
-                    isDisabled,
+                    isDisabled: isAnyDisabled,
                     isGrid,
                     before,
                     after,

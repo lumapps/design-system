@@ -20,6 +20,7 @@ import { getCurrentLocale } from '@lumx/core/js/utils/locale/getCurrentLocale';
 
 import { getName, keysOf, type ClassValue } from '../../utils/VueToJSX';
 import { useClassName } from '../../composables/useClassName';
+import { useDisableStateProps } from '../../composables/useDisableStateProps';
 import { SelectTextField, SelectTextFieldOption } from '../select-text-field';
 
 import type { SingleSelectTextFieldProps } from '../select-text-field/SelectTextField';
@@ -68,6 +69,7 @@ const TimePickerField = defineComponent(
         const locale = computed(() => props.locale ?? getCurrentLocale());
         const step = computed(() => props.step ?? DEFAULT_PROPS.step);
         const boundsMode = computed(() => props.boundsMode ?? DEFAULT_PROPS.boundsMode);
+        const { disabledStateProps } = useDisableStateProps(() => props);
 
         // Build the option list — re-computed only when bounds/step/locale change.
         const timeList = computed(() =>
@@ -153,6 +155,9 @@ const TimePickerField = defineComponent(
                 translations,
                 class: _class,
                 getOptionProps,
+                isDisabled: _isDisabled,
+                disabled: _disabled,
+                'aria-disabled': _ariaDisabled,
                 ...forwardedProps
             } = props;
 
@@ -164,6 +169,8 @@ const TimePickerField = defineComponent(
                     options: timeList.value,
                     translations,
                     className: className.value,
+                    isDisabled: disabledStateProps.value.disabled || undefined,
+                    'aria-disabled': disabledStateProps.value['aria-disabled'] || undefined,
                     handleChange,
                     handleSearch,
                     handleBlur,
@@ -194,6 +201,7 @@ const TimePickerField = defineComponent(
             'placeholder',
             'icon',
             ['isDisabled', Boolean],
+            ['disabled', Boolean],
             ['aria-disabled', Boolean, String],
             ['isRequired', Boolean],
             ['hasError', Boolean],

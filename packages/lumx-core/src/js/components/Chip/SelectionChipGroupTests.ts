@@ -177,6 +177,23 @@ export default (renderOptions: CoreTestOptions) => {
 
                 expect(onChange).not.toHaveBeenCalled();
             });
+
+            it('should render all chips as disabled when disabled is true', () => {
+                setup({ disabled: true }, renderOptions);
+                const chips = screen.getAllByRole('option');
+                for (const chip of chips) {
+                    expect(chip).toHaveAttribute('aria-disabled', 'true');
+                }
+            });
+
+            it('should not call onChange when a chip is clicked and disabled is true', async () => {
+                const onChange = vi.fn();
+                setup({ disabled: true, onChange }, renderOptions);
+
+                await userEvent.click(screen.getByText('Apricot'));
+
+                expect(onChange).not.toHaveBeenCalled();
+            });
         });
 
         describe('getChipProps', () => {

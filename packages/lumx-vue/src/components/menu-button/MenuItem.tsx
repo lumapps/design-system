@@ -1,6 +1,6 @@
-import { defineComponent, ref, type SlotsType } from 'vue';
+import { computed, defineComponent, ref, type SlotsType } from 'vue';
 
-import type { JSXElement } from '@lumx/core/js/types';
+import type { HasAriaDisabled, HasDisabled, JSXElement } from '@lumx/core/js/types';
 import { ColorPalette } from '@lumx/core/js/constants';
 import {
     MenuItem as UI,
@@ -11,6 +11,7 @@ import {
 } from '@lumx/core/js/components/Menu/MenuItem';
 
 import { useClassName } from '../../composables/useClassName';
+import { useDisableStateProps } from '../../composables/useDisableStateProps';
 import { getName, keysOf, VueToJSXProps } from '../../utils/VueToJSX';
 import { Icon } from '../icon';
 import Text from '../text/Text';
@@ -25,14 +26,16 @@ export interface MenuItemActionSlotProps {
 }
 
 /** MenuItem props. */
-export type MenuItemProps = VueToJSXProps<UIProps, MenuItemPropsToOverride> & {
-    /** MDI icon rendered as `<Icon size="xs" />` prepended to the `before` slot. */
-    icon?: string;
-    /** MDI icon rendered as `<Icon size="xs" />` appended to the `after` slot. */
-    afterIcon?: string;
-    /** Foreground color applied to the icon and label text. */
-    color?: ColorPalette;
-};
+export type MenuItemProps = VueToJSXProps<UIProps, MenuItemPropsToOverride> &
+    HasDisabled &
+    HasAriaDisabled & {
+        /** MDI icon rendered as `<Icon size="xs" />` prepended to the `before` slot. */
+        icon?: string;
+        /** MDI icon rendered as `<Icon size="xs" />` appended to the `after` slot. */
+        afterIcon?: string;
+        /** Foreground color applied to the icon and label text. */
+        color?: ColorPalette;
+    };
 
 /**
  * MenuItem component.
@@ -45,9 +48,10 @@ const MenuItem = defineComponent(
         const { handle } = useMenuContext();
         const className = useClassName(() => props.class);
         const internalRef = ref<HTMLLIElement | null>(null);
+        const { isAnyDisabled, otherProps } = useDisableStateProps(computed(() => ({ ...props, ...attrs })));
 
         const onClick = (event: any) => {
-            if (props.isDisabled) {
+            if (isAnyDisabled.value) {
                 event.preventDefault();
                 return;
             }
@@ -63,7 +67,7 @@ const MenuItem = defineComponent(
             const before = slots.before?.();
             const action = slots.action?.({
                 actionProps: { onClick },
-                isDisabled: props.isDisabled as boolean,
+                isDisabled: isAnyDisabled.value as boolean,
             })?.[0];
             const after = slots.after?.();
 
@@ -100,11 +104,10 @@ const MenuItem = defineComponent(
             label = label ?? (slots.default?.() as JSXElement);
 
             return UI({
-                ...attrs,
-                ...props,
+                ...otherProps.value,
                 className: className.value,
                 ref: internalRef,
-                isDisabled: props.isDisabled,
+                isDisabled: isAnyDisabled.value,
                 handleClick: onClick,
                 // Slots
                 before: beforeWithIcon as JSXElement,
@@ -121,7 +124,15 @@ const MenuItem = defineComponent(
     {
         name: getName(COMPONENT_NAME),
         inheritAttrs: false,
-        props: keysOf<MenuItemProps>()('icon', 'afterIcon', 'color', ['isDisabled', Boolean], 'class'),
+        props: keysOf<MenuItemProps>()(
+            'icon',
+            'afterIcon',
+            'color',
+            ['isDisabled', Boolean],
+            ['disabled', Boolean],
+            ['aria-disabled', Boolean, String],
+            'class',
+        ),
         emits: ['click'],
         slots: Object as SlotsType<{
             default: void;

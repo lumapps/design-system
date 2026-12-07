@@ -11,6 +11,7 @@ import {
     DEFAULT_PROPS,
 } from '@lumx/core/js/components/TimePickerField';
 import { getCurrentLocale } from '@lumx/react/utils/locale/getCurrentLocale';
+import { useDisableStateProps } from '@lumx/react/utils/disabled/useDisableStateProps';
 import {
     buildTimeList,
     formatTime,
@@ -76,8 +77,13 @@ export const TimePickerField: React.FC<TimePickerFieldProps> = (props) => {
         translations,
         name,
         getOptionProps,
+        isDisabled,
+        disabled,
+        'aria-disabled': ariaDisabled,
         ...forwardedProps
     } = props;
+
+    const { disabledStateProps } = useDisableStateProps(props);
 
     // Build the option list — re-computed only when bounds/step/locale change.
     const timeList = useMemo(() => buildTimeList({ step, minTime, maxTime, locale }), [step, minTime, maxTime, locale]);
@@ -139,6 +145,8 @@ export const TimePickerField: React.FC<TimePickerFieldProps> = (props) => {
             translations,
             className,
             theme,
+            isDisabled: disabledStateProps.disabled || undefined,
+            'aria-disabled': disabledStateProps['aria-disabled'] || undefined,
             handleChange,
             handleSearch,
             handleBlur,

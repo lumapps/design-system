@@ -8,8 +8,9 @@ import {
     type SelectionChipGroupProps as UIProps,
 } from '@lumx/core/js/components/Chip/SelectionChipGroup';
 import { setupSelectionChipGroupEvents } from '@lumx/core/js/components/Chip/setupSelectionChipGroupEvents';
-import type { GenericProps } from '@lumx/core/js/types';
+import type { GenericProps, HasAriaDisabled, HasDisabled } from '@lumx/core/js/types';
 import { ReactToJSX } from '@lumx/react/utils/type/ReactToJSX';
+import { useDisableStateProps } from '@lumx/react/utils/disabled/useDisableStateProps';
 
 import { Chip } from './Chip';
 import { ChipGroup } from './ChipGroup';
@@ -22,7 +23,7 @@ import { useRovingTabIndexContainer } from '../../hooks/useRovingTabIndexContain
 /**
  * Defines the props of the component.
  */
-export interface SelectionChipGroupProps<O> extends GenericProps, ReactToJSX<UIProps<O>> {
+export interface SelectionChipGroupProps<O> extends GenericProps, HasDisabled, HasAriaDisabled, ReactToJSX<UIProps<O>> {
     /** Callback on option array selected */
     onChange?(newValue?: O[]): void;
     /** Input ref to restore focus */
@@ -37,20 +38,24 @@ export interface SelectionChipGroupProps<O> extends GenericProps, ReactToJSX<UIP
  * @param  props Component props.
  * @return React element.
  */
-export const SelectionChipGroup = <O,>({
-    onChange,
-    value,
-    getOptionId,
-    getOptionName,
-    inputRef,
-    renderChip,
-    getChipProps: getChipPropsProp,
-    theme,
-    isDisabled,
-    label,
-    chipRemoveLabel,
-    ...forwardedProps
-}: SelectionChipGroupProps<O>) => {
+export const SelectionChipGroup = <O,>(props: SelectionChipGroupProps<O>) => {
+    const {
+        onChange,
+        value,
+        getOptionId,
+        getOptionName,
+        inputRef,
+        renderChip,
+        getChipProps: getChipPropsProp,
+        theme,
+        isDisabled,
+        disabled,
+        'aria-disabled': ariaDisabled,
+        label,
+        chipRemoveLabel,
+        ...forwardedProps
+    } = props;
+    const { isAnyDisabled } = useDisableStateProps(props);
     const [container, setContainer] = React.useState<HTMLDivElement | null>(null);
 
     // Store latest values in refs so the event handlers always access current state.
@@ -101,7 +106,7 @@ export const SelectionChipGroup = <O,>({
             getOptionId,
             getOptionName,
             theme,
-            isDisabled,
+            isDisabled: isAnyDisabled,
             label,
             chipRemoveLabel,
             getChipProps,

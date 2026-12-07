@@ -1,5 +1,6 @@
 import userEvent from '@testing-library/user-event';
 import { screen, waitFor } from '@testing-library/dom';
+import { vi } from 'vitest';
 import { mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiCheckCircle, mdiRadioboxBlank } from '@lumx/icons';
 import { CLASSNAME as COMBOBOX_OPTION_CLASSNAME } from '../Listbox/ListboxOption';
 import { getByClassName, getByTagName, queryByClassName } from '../../../testing/queries';
@@ -28,11 +29,13 @@ interface SetupOptions {
     value?: string;
     isSelected?: boolean;
     isDisabled?: boolean;
+    disabled?: boolean;
     description?: string;
     before?: any;
     after?: any;
     tooltipProps?: Record<string, any>;
     actionProps?: Record<string, any>;
+    onClick?: () => void;
     children?: any;
 }
 
@@ -52,11 +55,13 @@ export default function listboxOptionTests({ Combobox, render }: ListboxOptionTe
         value = 'apple',
         isSelected,
         isDisabled,
+        disabled,
         description,
         before,
         after,
         tooltipProps,
         actionProps,
+        onClick,
         children = 'Apple',
     }: SetupOptions = {}) => {
         const result = render(() => (
@@ -75,11 +80,13 @@ export default function listboxOptionTests({ Combobox, render }: ListboxOptionTe
                         value={value}
                         isSelected={isSelected}
                         isDisabled={isDisabled}
+                        disabled={disabled}
                         description={description}
                         before={before}
                         after={after}
                         tooltipProps={tooltipProps}
                         actionProps={actionProps}
+                        onClick={onClick}
                     >
                         {children}
                     </Combobox.Option>
@@ -119,6 +126,18 @@ export default function listboxOptionTests({ Combobox, render }: ListboxOptionTe
             it('should not set aria-disabled when isDisabled is false', async () => {
                 const { action } = await setup({ isDisabled: false });
                 expect(action).not.toHaveAttribute('aria-disabled');
+            });
+
+            it('should set aria-disabled="true" when disabled is true', async () => {
+                const { action } = await setup({ disabled: true });
+                expect(action).toHaveAttribute('aria-disabled', 'true');
+            });
+
+            it('should not call onClick when a disabled option is clicked', async () => {
+                const onClick = vi.fn();
+                const { action } = await setup({ disabled: true, onClick });
+                await userEvent.click(action);
+                expect(onClick).not.toHaveBeenCalled();
             });
 
             it('should expose data-value matching the value prop on the action element', async () => {
