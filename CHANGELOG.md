@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     -   `MenuItem`, `SelectionChipGroup`, `Combobox.Option` (also `SelectButton.Option` and `SelectTextField.Option`), `SelectTextField` and `TimePickerField`: accept `disabled` as an alias of `isDisabled` (`is-disabled` in Vue).
 -   `@lumx/vue`:
     -   `IconButton`, `Combobox.Button`: a `<style scoped>` rule of the parent component now applies to the root element.
-    -   `SelectButton`: a `<style scoped>` rule of the parent component now applies to the trigger button.
+    -   `SelectButton`, `MenuButton`: a `<style scoped>` rule of the parent component now applies to the trigger button.
 
 ## [4.30.0][] - 2026-11-30
 

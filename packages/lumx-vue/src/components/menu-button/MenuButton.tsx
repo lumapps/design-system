@@ -12,6 +12,7 @@ import {
 } from '@lumx/core/js/components/Menu/MenuButton';
 
 import { useClassName } from '../../composables/useClassName';
+import { useInheritedScopeIds } from '../../composables/useInheritedScopeIds';
 import { getName, keysOf, VueToJSXProps } from '../../utils/VueToJSX';
 
 import Button, { type ButtonProps } from '../button/Button';
@@ -63,9 +64,13 @@ const MenuButton = defineComponent(
     (props: MenuButtonBaseProps, { emit, slots, attrs }) => {
         const className = useClassName(() => props.class);
         const onOpen = (isOpen: boolean) => emit('open', isOpen);
+        const getInheritedScopeIds = useInheritedScopeIds();
 
         return () => {
             const { variant = DEFAULT_PROPS.variant as MenuButtonVariant, label, popoverProps } = props;
+            // The core MenuButton renders a fragment root (MenuProvider), so Vue stops its own scope-id walk
+            // before the trigger: forward the ids here instead.
+            const scopeIdAttrs = Object.fromEntries(getInheritedScopeIds().map((scopeId) => [scopeId, '']));
 
             return UI(
                 {
@@ -74,7 +79,12 @@ const MenuButton = defineComponent(
                     popoverProps,
                     onOpen,
                     variant,
-                    triggerProps: { ...attrs, as: TRIGGER_COMPONENTS[variant], class: className.value },
+                    triggerProps: {
+                        ...attrs,
+                        ...scopeIdAttrs,
+                        as: TRIGGER_COMPONENTS[variant],
+                        class: className.value,
+                    },
                 },
                 { MenuProvider, MenuTrigger, MenuPopover, MenuList },
             );
