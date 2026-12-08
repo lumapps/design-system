@@ -1,4 +1,4 @@
-import { mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiCheckCircle, mdiRadioboxBlank } from '@lumx/icons';
+import { mdiCheck, mdiCheckboxBlankOutline, mdiCheckboxMarked } from '@lumx/icons';
 
 import type { HasClassName } from '../../types';
 import { classNames } from '../../utils';
@@ -22,7 +22,7 @@ export interface CompositeSelectionIconProps extends HasClassName {
 /**
  * Selection state icon of a composite item (an option or a tree item). The icon is always rendered after the label.
  *
- * - `single`: a check circle icon when selected, a blank radio icon otherwise.
+ * - `single`: a check icon when selected, else an empty icon that keeps the item contents aligned.
  * - `multiple`: a checkbox icon, marked or blank.
  */
 export const CompositeSelectionIcon = ({ selectionType, isSelected, className }: CompositeSelectionIconProps) => {
@@ -30,7 +30,7 @@ export const CompositeSelectionIcon = ({ selectionType, isSelected, className }:
     if (selectionType === 'multiple') {
         icon = isSelected ? mdiCheckboxMarked : mdiCheckboxBlankOutline;
     } else if (selectionType === 'single') {
-        icon = isSelected ? mdiCheckCircle : mdiRadioboxBlank;
+        icon = isSelected ? mdiCheck : '';
     } else {
         return null;
     }

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   `@lumx/react`, `@lumx/vue`:
+    -   `SelectButton`, `SelectTextField`: show the selection state on the options with icons.
+    -   `TreeListItem`: show the selection icon on selectable tree items, and support `Combobox.OptionMoreInfo` and `Combobox.SelectionIcon` in tree items.
+
+### Changed
+
+-   `@lumx/react`, `@lumx/vue`:
+    -   `Combobox.SelectionIcon`: in a single selection list, show a check icon on a selected option. An option that is not selected shows an empty space of the same size. A multiple selection list keeps the checkbox icons.
+
 ## [4.30.1][] - 2026-12-07
 
 ### Fixed
