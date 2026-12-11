@@ -25,6 +25,7 @@ export const POPOVER_DIALOG_PROP_KEYS = keysOf<PopoverDialogProps>()(
     ['focusAnchorOnClose', Boolean],
     'focusElement',
     ['hasArrow', Boolean],
+    'id',
     'width',
     'minWidth',
     'maxWidth',
