@@ -77,6 +77,13 @@
     &:has(.lumx-action-area__action) {
         @include lumx-action-area;
     }
+
+    // Selected item: the text and the icons with no color of their own turn primary-D2 (as `&__link--is-selected`).
+    &:has(.lumx-action-area__action[aria-selected="true"]),
+    &:has(.lumx-action-area__action[aria-current]:not([aria-current="false"]):not([aria-current=""])),
+    &__wrapper--is-selected {
+        color: lumx-color-variant("primary", "D2");
+    }
 }
 
 /* Item spacing

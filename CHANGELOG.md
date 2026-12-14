@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+-   `@lumx/react`, `@lumx/vue`:
+    -   `Combobox.SelectionIcon`: single selection shows a check icon on the selected option (was a radio icon). The selected icon is primary D2.
+    -   `Combobox.Option`, `ListItem`: the text and the icons with no color of a selected item are primary D2.
+
 ## [4.30.1][] - 2026-12-07
 
 ### Fixed
