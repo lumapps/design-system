@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   `@lumx/react`, `@lumx/vue`:
+    -   `TreeListItem`: show the selection icon on selectable tree items (built in, after the `after` content), and support `Combobox.OptionMoreInfo` in tree items.
+
 ### Changed
 
 -   `@lumx/react`, `@lumx/vue`:
