@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 -   `@lumx/react`, `@lumx/vue`:
+    -   `SelectButton`, `SelectTextField`: show the selection state on the options with icons. The icon comes after the `after` content of a custom `renderOption`.
     -   `Combobox.SelectionIcon`: single selection shows a check icon on the selected option (was a radio icon). The selected icon is primary D2.
     -   `Combobox.Option`, `ListItem`: the text and the icons with no color of a selected item are primary D2.
 

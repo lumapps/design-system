@@ -1,6 +1,10 @@
 /* eslint-disable no-await-in-loop */
 import userEvent from '@testing-library/user-event';
-import { waitFor, screen } from '@testing-library/dom';
+import { getByTestId, waitFor, screen } from '@testing-library/dom';
+import { mdiCheck, mdiCheckboxBlankOutline, mdiCheckboxMarked } from '@lumx/icons';
+
+import { getByClassName, getByTagName } from '../../../testing/queries';
+import { CLASSNAME as SELECTION_ICON_CLASSNAME } from '../Composite/CompositeSelectionIcon';
 
 // ─── Fixtures ────────────────────────────────────────────────────
 
@@ -200,6 +204,53 @@ export default function selectButtonTests({ components, renderWithState }: Selec
             const descriptionId = describedBy.split(' ')[0];
             const description = document.getElementById(descriptionId);
             expect(description?.textContent).toBe('A sweet red fruit');
+        });
+    });
+
+    // ─── Selection icon ──────────────────────────────────────────
+
+    describe('Selection icon', () => {
+        it('should render a check icon on the selected option (single selection)', async () => {
+            renderWithState(defaultTemplate, { value: FRUITS[1] });
+            await userEvent.click(screen.getByRole('combobox'));
+
+            const selected = await screen.findByRole('option', { name: 'Apricot', selected: true });
+            const selectedIcon = getByClassName(selected.closest('li') as HTMLElement, SELECTION_ICON_CLASSNAME);
+            expect(getByTagName(selectedIcon, 'path')).toHaveAttribute('d', mdiCheck);
+            const other = await screen.findByRole('option', { name: 'Apple', selected: false });
+            const otherIcon = getByClassName(other.closest('li') as HTMLElement, SELECTION_ICON_CLASSNAME);
+            expect(getByTagName(otherIcon, 'path')).toHaveAttribute('d', '');
+        });
+
+        it('should render a checkbox icon on the options (multiple selection)', async () => {
+            renderWithState(multiTemplate, { value: [FRUITS[0]] });
+            await userEvent.click(screen.getByRole('combobox'));
+
+            const selected = await screen.findByRole('option', { name: 'Apple', selected: true });
+            const selectedIcon = getByClassName(selected.closest('li') as HTMLElement, SELECTION_ICON_CLASSNAME);
+            expect(getByTagName(selectedIcon, 'path')).toHaveAttribute('d', mdiCheckboxMarked);
+            const other = await screen.findByRole('option', { name: 'Apricot', selected: false });
+            const otherIcon = getByClassName(other.closest('li') as HTMLElement, SELECTION_ICON_CLASSNAME);
+            expect(getByTagName(otherIcon, 'path')).toHaveAttribute('d', mdiCheckboxBlankOutline);
+        });
+
+        it('should render the selection icon after the custom `after` content', async () => {
+            renderWithState(defaultTemplate, {
+                value: FRUITS[0],
+                renderOption: (fruit: Fruit) => (
+                    <Combobox.Option value={fruit.id} after={<span data-testid={`after-${fruit.id}`} />}>
+                        {fruit.name}
+                    </Combobox.Option>
+                ),
+            });
+            await userEvent.click(screen.getByRole('combobox'));
+
+            const selected = await screen.findByRole('option', { name: 'Apple', selected: true });
+            const item = selected.closest('li') as HTMLElement;
+            const customAfter = getByTestId(item, 'after-apple');
+            const icon = getByClassName(item, SELECTION_ICON_CLASSNAME);
+            expect(getByTagName(icon, 'path')).toHaveAttribute('d', mdiCheck);
+            expect(customAfter.compareDocumentPosition(icon)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         });
     });
 
