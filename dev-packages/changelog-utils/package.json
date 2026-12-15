@@ -2,5 +2,5 @@
     "name": "@lumx/changelog-utils",
     "private": true,
     "main": "index.js",
-    "version": "4.30.1"
+    "version": "4.31.0"
 }
