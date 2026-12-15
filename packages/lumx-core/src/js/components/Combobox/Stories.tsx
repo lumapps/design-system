@@ -304,7 +304,7 @@ export function setup({
         ),
     };
 
-    /** Combobox with `Combobox.SelectionIcon` in a single selection list (check circle / radio icons). */
+    /** Combobox with `Combobox.SelectionIcon` in a single selection list. */
     const ComboboxWithSelectionIconSingle = {
         args: { value: 'Banana' },
         decorators: [withValueOnChange()],
