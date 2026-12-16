@@ -15,7 +15,7 @@
         "playwright": "^1.65.1",
         "postcss-hover-media-feature": "^0.3.1",
         "prettier": "^3.2.5",
-        "semver": "^7.6.0",
+        "semver": "^7.8.6",
         "stylelint": "^14.9.1",
         "stylelint-config-recess-order": "^3.0.0",
         "stylelint-config-standard-scss": "^5.0.0",
@@ -74,7 +74,9 @@
         "@microsoft/api-extractor/minimatch": "^11.0.10",
         "@ts-morph/common/minimatch": "^11.0.10",
         "nx/minimatch": "^11.0.10",
-        "gatsby/webpack-dev-middleware": "^7.4.6"
+        "gatsby/webpack-dev-middleware": "^7.4.6",
+        "ttf2woff2/node-gyp": "^13.2.0",
+        "css-what": "^8.1.0"
     },
     "scripts": {
         "build:libs": "nx run-many --target=build --projects=@lumx/icons,@lumx/core,@lumx/react,@lumx/vue",
