@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+-   `@lumx/react`, `@lumx/vue`:
+    -   `RadioButton`: the native input no longer overflows the input wrapper (6 px below it), so a scroll container that ends with a radio button no longer scrolls.
+
 ## [4.31.0][] - 2026-12-15
 
 ### Added

@@ -1,7 +1,9 @@
+import { expect } from 'storybook/test';
 import type { SetupStoriesOptions } from '@lumx/core/stories/types';
 import { loremIpsum } from '@lumx/core/stories/utils/lorem';
 
-import { DEFAULT_PROPS } from '.';
+import { getByClassName } from '../../../testing/queries';
+import { CLASSNAME, DEFAULT_PROPS } from '.';
 
 /**
  * Setup RadioButton stories for a specific framework (React or Vue).
@@ -38,7 +40,12 @@ export function setup({
         },
 
         /** Default radio button */
-        Default: {},
+        Default: {
+            async play({ canvasElement }: any) {
+                const inputWrapper = getByClassName(canvasElement, `${CLASSNAME}__input-wrapper`);
+                expect(inputWrapper.scrollHeight).toBe(inputWrapper.clientHeight);
+            },
+        },
 
         /** With label and helper */
         LabelAndHelper: {
