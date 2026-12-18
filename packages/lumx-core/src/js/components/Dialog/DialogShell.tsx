@@ -27,6 +27,8 @@ export interface DialogShellProps extends HasClassName {
      * A non-modal dialog has no overlay and renders in place (no portal), so it follows the page's focus and reading order.
      */
     isModal?: boolean;
+    /** Whether the dialog renders in a portal. Defaults to `isModal`. */
+    usePortal?: boolean;
     /** Content rendered inside the overlay + providers (typically a framework `DialogContent` reader). */
     children?: any;
     /** Portal component for rendering outside the DOM hierarchy. */
@@ -62,6 +64,7 @@ export const DialogShell = (props: DialogShellProps) => {
         size = DEFAULT_PROPS.size,
         zIndex,
         isModal = true,
+        usePortal = isModal,
         children,
         Portal,
         HeadingLevelProvider,
@@ -71,7 +74,7 @@ export const DialogShell = (props: DialogShellProps) => {
     } = props;
 
     return (
-        <Portal enabled={isModal}>
+        <Portal enabled={usePortal}>
             <div
                 ref={ref}
                 {...forwardedProps}

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   `@lumx/react`, `@lumx/vue`:
+    -   `Dialog`: add `usePortal`, to render the dialog in a portal or in place. It defaults to `true` on a modal dialog and `false` on a non-modal one. Give the same value in both modes to switch between them without a new mount of the content.
+
 ### Fixed
 
 -   `@lumx/react`, `@lumx/vue`:

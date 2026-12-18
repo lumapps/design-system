@@ -335,6 +335,26 @@ describe(`<${Dialog.displayName}>`, () => {
         });
     });
 
+    describe('usePortal', () => {
+        it('should keep the content mounted when the dialog switches from non-modal to modal', () => {
+            const { rerender } = render(
+                <Dialog isOpen usePortal={false} dialogProps={{ 'aria-modal': false }}>
+                    <input aria-label="Field" />
+                </Dialog>,
+            );
+            const field = screen.getByRole('textbox', { name: 'Field' });
+
+            rerender(
+                <Dialog isOpen usePortal={false}>
+                    <input aria-label="Field" />
+                </Dialog>,
+            );
+
+            expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+            expect(screen.getByRole('textbox', { name: 'Field' })).toBe(field);
+        });
+    });
+
     describe('closeMode', () => {
         it('should unmount dialog when closed (default)', () => {
             vi.useFakeTimers();
