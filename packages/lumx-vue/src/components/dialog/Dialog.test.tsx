@@ -369,6 +369,37 @@ describe('<Dialog />', () => {
             });
         });
 
+        describe('usePortal', () => {
+            it('should keep the content mounted when the dialog switches from non-modal to modal', async () => {
+                const isModal = ref(false);
+                render(
+                    defineComponent({
+                        setup() {
+                            return () => (
+                                <Dialog
+                                    isOpen
+                                    disableBodyScroll={false}
+                                    usePortal={false}
+                                    dialogProps={{ 'aria-modal': isModal.value }}
+                                >
+                                    <input aria-label="Field" />
+                                </Dialog>
+                            );
+                        },
+                    }),
+                );
+                const field = screen.getByRole('textbox', { name: 'Field' });
+                await userEvent.type(field, 'Draft');
+
+                isModal.value = true;
+                await nextTick();
+
+                expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+                expect(screen.getByRole('textbox', { name: 'Field' })).toBe(field);
+                expect(field).toHaveValue('Draft');
+            });
+        });
+
         describe('closeMode', () => {
             it('should unmount dialog when closed (default)', async () => {
                 vi.useFakeTimers();
