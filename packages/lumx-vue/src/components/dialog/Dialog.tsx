@@ -42,10 +42,15 @@ export type DialogProps = Pick<BaseDialogProps, 'forceFooterDivider' | 'forceHea
         /**
          * Additional props for the dialog container element.
          * Set `'aria-modal': false` to make the dialog non-modal: the page stays usable (no focus trap, no overlay,
-         * no close on click away, rendered in place instead of in a portal) and escape only closes the dialog when the
-         * focus is inside.
+         * no close on click away, rendered in place by default) and escape only closes the dialog when the focus is
+         * inside.
          */
         dialogProps?: GenericProps;
+        /**
+         * Whether the dialog renders in a portal. Defaults to `true` on a modal dialog and `false` on a non-modal one.
+         * Give the same value in both modes to switch between modal and non-modal without a new mount of the content.
+         */
+        usePortal?: boolean;
         /** Reference to the parent element that triggered modal opening (gets focus back on close). */
         parentElement?: HTMLElement;
         /** Element that should receive focus when the dialog opens. By default the first focusable child. */
@@ -212,6 +217,7 @@ const Dialog = defineComponent(
                 size: props.size ?? DEFAULT_PROPS.size,
                 zIndex: props.zIndex,
                 isModal: isModal.value,
+                usePortal: props.usePortal,
                 ref: rootRef,
                 children: (
                     <DialogContent
@@ -264,6 +270,7 @@ const Dialog = defineComponent(
             ['preventCloseOnClick', Boolean],
             ['preventCloseOnEscape', Boolean],
             'size',
+            ['usePortal', Boolean],
             'zIndex',
         ),
         emits: emitSchema,
