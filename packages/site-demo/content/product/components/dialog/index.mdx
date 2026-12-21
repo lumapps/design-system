@@ -78,6 +78,10 @@ A dialog needs an accessible name so assistive technologies can announce what it
     tooltip, the tooltip opens when the focus is visible, for example when the user opens the dialog with the
     keyboard. To prevent this, set `focusElement` to a non-interactive header element with `tabindex="-1"`.
 -   Set `parentElement` to the trigger, so that the focus goes back to it when the dialog closes.
+-   A modal dialog renders in a portal and a non-modal dialog renders in place. To switch between the two modes and
+    keep the content mounted, give the same `usePortal` value in both modes.
+-   Without a portal, an ancestor with `transform`, `filter`, `contain` or its own stacking context can shrink the
+    dialog or show other elements above it.
 
 ## Properties
 

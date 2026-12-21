@@ -44,6 +44,23 @@ export default (renderOptions: SetupOptions<any>) => {
                 expect(dialog?.parentElement).toBe(document.body);
             });
 
+            it('should render a modal dialog in place when `usePortal` is false', () => {
+                const { dialog, container } = setup({ usePortal: false }, renderOptions);
+
+                expect(container).toHaveAttribute('aria-modal', 'true');
+                expect(dialog?.parentElement).not.toBe(document.body);
+            });
+
+            it('should render a non-modal dialog in a portal when `usePortal` is true', () => {
+                const { dialog, container } = setup(
+                    { dialogProps: { 'aria-modal': false }, usePortal: true },
+                    renderOptions,
+                );
+
+                expect(container).toHaveAttribute('aria-modal', 'false');
+                expect(dialog?.parentElement).toBe(document.body);
+            });
+
             it('should render progress indicator when isLoading is true', () => {
                 setup({ isLoading: true }, renderOptions);
                 const progress = document.querySelector('.lumx-progress-circular');
