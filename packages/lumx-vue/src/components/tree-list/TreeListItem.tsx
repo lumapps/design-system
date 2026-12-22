@@ -190,6 +190,9 @@ const TreeListItem = defineComponent(
         return () => {
             const children = slots.default?.();
             isParent = Boolean(props.hasSubItems) || hasContent(children);
+            const before = getSlotOrAttr('before');
+            // An empty slot is a truthy array (e.g. of comments): the core template needs a falsy `before`.
+            const isBeforeEmpty = Array.isArray(before) && !hasContent(before);
             const { tooltipProps } = props;
             const { before: _before, after: _after, ...forwardedAttrs } = attrs;
 
@@ -207,7 +210,8 @@ const TreeListItem = defineComponent(
                     level,
                     isOpen: state.value.isOpen,
                     hidden: state.value.hidden,
-                    before: getSlotOrAttr('before'),
+                    before: isBeforeEmpty ? undefined : before,
+                    noSpacer: props.noSpacer,
                     after: getSlotOrAttr('after'),
                     actionProps: props.actionProps,
                     handleClick,
@@ -233,6 +237,7 @@ const TreeListItem = defineComponent(
             'description',
             ['hasSubItems', Boolean],
             ['defaultOpen', Boolean],
+            ['noSpacer', Boolean],
             'tooltipProps',
             'actionProps',
             'class',

@@ -57,6 +57,8 @@ Each selectable tree item shows a checkbox (a check icon on the selected tree it
 A tree item has a `label`, an optional `description`, and `before` and `after` sections
 (for example an icon or a thumbnail). A selectable tree item has a built-in selection icon, after the `after` section:
 do not add `Combobox.SelectionIcon` to it.
+A leaf item has an empty space where a parent item has its expand toggle, so that the labels line up.
+Set `noSpacer` to remove it, for example on a root item outside the hierarchy (such as "All").
 
 <DemoBlock demo={{ react: ReactDemoItemContent, vue: VueDemoItemContent }} />
 

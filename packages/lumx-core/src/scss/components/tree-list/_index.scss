@@ -9,7 +9,8 @@
 // The rows (and the skeletons or states in a group) get one big spacing unit of indent per level.
 $lumx-tree-list-indent: calc(var(--lumx-tree-list-level, 0) * #{$lumx-spacing-unit-big});
 
-// Size of the expand toggle (a size `s` icon button), also the width of the spacer on a leaf item.
+// Size of the expand toggle (a size `s` icon button), also the width of the spacer on a leaf item and the min width
+// of the `before` slot.
 $lumx-tree-list-toggle-size: calc(var(--lumx-button-height) / 1.5);
 
 // Duration of the group open and close animation (the same as the expansion panel).
@@ -35,10 +36,13 @@ $lumx-tree-list-transition-duration: $lumx-expansion-panel-transition-duration;
         min-width: 0;
     }
 
-    // The `before` slot holds the expand toggle (or the spacer) and the `before` content: no fixed width
+    // The `before` slot holds the expand toggle (parent item) or the spacer (leaf item, unless `noSpacer`), then the
+    // `before` content: no fixed width, it grows with them.
+    // Min width: the toggle size. With `noSpacer`, a leaf item has only its `before` content here: an `xs` icon is
+    // centered, as the chevron is in the toggle, and the label starts where it does after a toggle alone.
     &__row > .lumx-list-item__wrapper > .lumx-list-item__before {
-        justify-content: flex-start;
         width: auto;
+        min-width: $lumx-tree-list-toggle-size;
     }
 
     // The row action is a full width block, so that a `truncate` label gets the content width (a block button

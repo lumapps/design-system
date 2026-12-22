@@ -1,4 +1,6 @@
+import { mdiHeart } from '@lumx/icons';
 import type { SetupStoriesOptions } from '@lumx/core/stories/types';
+import { Size } from '../../constants';
 import type { TreeListComponents } from './Tests';
 
 /** A tree item of the food tree (no `value`: not selectable). */
@@ -72,10 +74,10 @@ function renderFoodTree(TreeListItem: any, items: FoodItem[] = FOOD_TREE, defaul
  * combobox. Framework-specific components and decorators are injected via options.
  */
 export function setup({
-    components: { TreeList, TreeListItem, TreeListSection, Combobox },
+    components: { TreeList, TreeListItem, TreeListSection, Combobox, Icon },
     decorators: { withValueOnChange },
 }: SetupStoriesOptions<{
-    components: TreeListComponents;
+    components: TreeListComponents & { Icon: any };
     decorators: 'withValueOnChange';
 }>) {
     const meta = {
@@ -308,6 +310,31 @@ export function setup({
         ),
     };
 
+    /**
+     * Leaf items with no spacer: the "All food" and "Favorites" root items are outside the hierarchy, so their rows
+     * start at the indent (no empty space of the expand toggle). The `xs` icon of "Favorites" is in line with the
+     * chevrons of the parent items, and its label with their labels. A section with no label separates them from the
+     * food tree.
+     */
+    const LeafItemWithNoSpacer = {
+        args: { value: 'all' },
+        decorators: [withValueOnChange()],
+        render: ({ value, onChange }: any) => (
+            <TreeList aria-label="Food" value={value} onChange={onChange}>
+                <TreeListItem label="All food" value="all" noSpacer />
+
+                <TreeListItem
+                    label="Favorites"
+                    value="favorites"
+                    noSpacer
+                    before={<Icon icon={mdiHeart} size={Size.xs} />}
+                />
+
+                <TreeListSection>{renderFoodTree(TreeListItem)}</TreeListSection>
+            </TreeList>
+        ),
+    };
+
     return {
         meta,
         Standalone,
@@ -319,5 +346,6 @@ export function setup({
         InComboboxMultipleSelection,
         LazyParentItem,
         WithSections,
+        LeafItemWithNoSpacer,
     };
 }

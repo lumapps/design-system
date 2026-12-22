@@ -36,6 +36,11 @@ export interface TreeListItemProps extends HasClassName {
     children?: JSXElement;
     /** A component to be rendered before the label (e.g. an icon or avatar). */
     before?: JSXElement;
+    /**
+     * Remove the empty space of the expand toggle on a leaf item, so that its row starts at its indent (for example a
+     * root item outside the hierarchy, such as "All"). No effect on a parent item.
+     */
+    noSpacer?: boolean;
     /** A component to be rendered after the label (e.g. a "more info" button). The selection icon comes after it. */
     after?: JSXElement;
     /** Helper description (part of the filter match text). */
@@ -115,6 +120,7 @@ export const TreeListItem = (props: TreeListItemProps, { Tooltip }: TreeListItem
         label,
         children,
         before,
+        noSpacer,
         after,
         description,
         value,
@@ -195,6 +201,9 @@ export const TreeListItem = (props: TreeListItemProps, { Tooltip }: TreeListItem
         handleClick: isToggleMainAction ? handleClick : handleToggleClick,
     };
 
+    const spacer = noSpacer ? undefined : <span className={element('spacer')} />;
+    const firstElement = isParent ? IconButton(toggleProps) : spacer;
+
     return (
         <li
             ref={ref}
@@ -210,12 +219,15 @@ export const TreeListItem = (props: TreeListItemProps, { Tooltip }: TreeListItem
                 size: 'tiny',
                 className: element('row'),
                 // The expand toggle (or a spacer on a leaf item) comes first, before the `before` content.
-                before: (
-                    <>
-                        {isParent ? IconButton(toggleProps) : <span className={element('spacer')} />}
-                        {before}
-                    </>
-                ) as JSXElement,
+                // With neither, `before` goes as is: a fragment would keep an empty `before` box, and its margin.
+                before: firstElement
+                    ? ((
+                          <>
+                              {firstElement}
+                              {before}
+                          </>
+                      ) as JSXElement)
+                    : before,
                 after: (
                     <>
                         {after}

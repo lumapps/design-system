@@ -2,10 +2,11 @@ import { withValueOnChange } from '@lumx/vue/stories/decorators/withValueOnChang
 import { setup } from '@lumx/core/js/components/TreeList/Stories';
 
 import { Combobox } from '../combobox';
+import { Icon } from '../icon';
 import { TreeList, TreeListItem, TreeListSection } from '.';
 
 const { meta, ...stories } = setup({
-    components: { TreeList, TreeListItem, TreeListSection, Combobox },
+    components: { TreeList, TreeListItem, TreeListSection, Combobox, Icon },
     decorators: { withValueOnChange },
 });
 
@@ -23,3 +24,4 @@ export const InComboboxButton = { ...stories.InComboboxButton };
 export const InComboboxMultipleSelection = { ...stories.InComboboxMultipleSelection };
 export const LazyParentItem = { ...stories.LazyParentItem };
 export const WithSections = { ...stories.WithSections };
+export const LeafItemWithNoSpacer = { ...stories.LeafItemWithNoSpacer };

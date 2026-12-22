@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   `@lumx/react`, `@lumx/vue`:
+    -   `TreeListItem`: add the `noSpacer` prop, to remove the empty space of the expand toggle on a leaf item (for example a root item outside the hierarchy).
+
 ### Fixed
 
 -   `@lumx/react`, `@lumx/vue`:
