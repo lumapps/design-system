@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/dom';
 import { mdiCheck, mdiCheckboxBlankOutline, mdiCheckboxMarked, mdiChevronDown, mdiChevronRight } from '@lumx/icons';
 import { getByClassName, getByTagName, queryAllByClassName } from '../../../testing/queries';
 import { CLASSNAME as SELECTION_ICON_CLASSNAME } from '../Composite/CompositeSelectionIcon';
+import { CLASSNAME as LIST_ITEM_CLASSNAME } from '../List/ListItem';
 import { CLASSNAME as SKELETON_CLASSNAME } from '../Listbox/ListboxOptionSkeleton';
 import { CLASSNAME as TREE_LIST_ITEM_CLASSNAME } from './TreeListItem';
 import { CLASSNAME as TREE_LIST_SECTION_CLASSNAME } from './TreeListSection';
@@ -597,6 +598,28 @@ export default function treeListTests({ components, renderWithState }: TreeListT
             expect(within(breadRow).queryByRole('button', { hidden: true })).not.toBeInTheDocument();
             expect(getByClassName(breadRow, `${TREE_LIST_ITEM_CLASSNAME}__spacer`)).toBeInTheDocument();
             expect(within(breadRow).getByTestId('bread-before')).toBeInTheDocument();
+        });
+
+        it('renders no spacer on a leaf item with noSpacer, and keeps the expand toggle of a parent item', async () => {
+            const { TreeList, TreeListItem } = components;
+            renderWithState(() => (
+                <TreeList aria-label="Food">
+                    <TreeListItem label="All food" value="all" noSpacer before={<span data-testid="all-before" />} />
+                    <TreeListItem label="Bread" value="bread" noSpacer />
+                    <TreeListItem label="Milk" value="milk" />
+                    <TreeListItem label="Fruits" value="fruits" noSpacer>
+                        <TreeListItem label="Apple" value="apple" />
+                    </TreeListItem>
+                </TreeList>
+            ));
+            const allRow = getRow('All food');
+            expect(queryAllByClassName(allRow, `${TREE_LIST_ITEM_CLASSNAME}__spacer`)).toHaveLength(0);
+            expect(within(allRow).getByTestId('all-before')).toBeInTheDocument();
+            // No `before` content: no empty `before` box, so the label starts at the indent.
+            expect(queryAllByClassName(getRow('Bread'), `${LIST_ITEM_CLASSNAME}__before`)).toHaveLength(0);
+            // Without `noSpacer`, a leaf item with no `before` content keeps its spacer.
+            expect(getByClassName(getRow('Milk'), `${TREE_LIST_ITEM_CLASSNAME}__spacer`)).toBeInTheDocument();
+            expect(getToggle('Fruits')).toBeInTheDocument();
         });
     });
 

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { defineComponent } from 'vue';
 
 import treeListTests from '@lumx/core/js/components/TreeList/Tests';
+import { CLASSNAME as LIST_ITEM_CLASSNAME } from '@lumx/core/js/components/List/ListItem';
 import { CLASSNAME as TREE_LIST_CLASSNAME } from '@lumx/core/js/components/TreeList/TreeList';
 import { CLASSNAME as TREE_LIST_ITEM_CLASSNAME } from '@lumx/core/js/components/TreeList/TreeListItem';
 import { CLASSNAME as TREE_LIST_SECTION_CLASSNAME } from '@lumx/core/js/components/TreeList/TreeListSection';
@@ -74,6 +75,52 @@ describe('<TreeList>', () => {
             const row = getByClassName(document.body, `${TREE_LIST_ITEM_CLASSNAME}__row`);
             expect(row).toContainElement(screen.getByTestId('before'));
             expect(row).toContainElement(screen.getByTestId('after'));
+        });
+
+        it('should render no before box with noSpacer when the v-if of the before slot is false', async () => {
+            const Template = defineComponent({
+                components: { TreeList, TreeListItem },
+                props: { isShown: Boolean },
+                template: `
+                    <TreeList aria-label="Food">
+                        <TreeListItem label="All food" value="all" no-spacer>
+                            <template #before><span v-if="isShown" data-testid="before" /></template>
+                        </TreeListItem>
+                    </TreeList>
+                `,
+            });
+            const { rerender } = render(Template);
+            expect(queryByClassName(document.body, `${LIST_ITEM_CLASSNAME}__before`)).toBeNull();
+
+            await rerender({ isShown: true });
+            const before = getByClassName(document.body, `${LIST_ITEM_CLASSNAME}__before`);
+            expect(before).toContainElement(screen.getByTestId('before'));
+        });
+
+        it('should render a before box with noSpacer only when the before slot has content', () => {
+            const text = 'A';
+            render(() => (
+                <TreeList aria-label="Food">
+                    <TreeListItem label="Hidden" value="hidden" noSpacer>
+                        {{ before: () => false }}
+                    </TreeListItem>
+
+                    <TreeListItem label="Blank" value="blank" noSpacer>
+                        {{ before: () => ' ' }}
+                    </TreeListItem>
+
+                    <TreeListItem label="Empty" value="empty" noSpacer>
+                        {{ before: () => <>{null}</> }}
+                    </TreeListItem>
+
+                    <TreeListItem label="Text" value="text" noSpacer>
+                        {{ before: () => <>{text}</> }}
+                    </TreeListItem>
+                </TreeList>
+            ));
+            // `getByClassName` throws when there is more than one `before` box.
+            const before = getByClassName(document.body, `${LIST_ITEM_CLASSNAME}__before`);
+            expect(before).toHaveTextContent(text);
         });
 
         it('should throw outside a TreeList', () => {
